@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="Подарок с сюжетом — персональная новогодняя сказка, где получатель сам выбирает путь и получает свой финал.">
+  <title>Подарок с сюжетом — StoryGift</title>
+
+  <!-- SDK Telegram Mini Apps. Если скрипт не загрузится, platform.js уйдёт в браузерный режим. -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Сюда screens.js монтирует экраны -->
+  <main id="app" class="app" aria-live="polite"></main>
+
+  <!-- Всплывающие панели и уведомления -->
+  <div id="sheet-root"></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="js/platform.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/screens.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
