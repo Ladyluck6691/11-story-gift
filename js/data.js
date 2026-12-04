@@ -147,7 +147,7 @@ const QUEST = {
       next: 'c1'
     },
 
-    b1a: {
+    b1a: { img: 'b1a',
       art: '🌲', slot: 'forest', palette: 'forest', pill: 'Тропа', duration: 8,
       subs: [
         { t: 0, text: 'Ты шагнул[|а] на тропу — и деревья расступились.' },

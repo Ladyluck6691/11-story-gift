@@ -21,3 +21,6 @@ desktop.ini
 .env.*
 !.env.example
 *.pem
+
+*.bak
+~$*

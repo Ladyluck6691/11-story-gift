@@ -803,3 +803,14 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 .tariff.active .tariff__check { opacity: 1; transform: scale(1); }
+
+
+/* --- scene illustrations --- */
+.stage__art.has-photo {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  animation: none;
+  filter: none;
+  font-size: 0;
+}

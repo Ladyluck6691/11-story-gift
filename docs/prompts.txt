@@ -1,0 +1,97 @@
+STORYGIFT · ПРОМПТЫ КАДРОВ · «Ночь, когда зажглась ёлка»
+Версия 1.0 · 15 кадров · 9:16 · seed общий на всю сказку
+
+Каждый блок самодостаточен: скопировал целиком — вставил. Ничего дописывать не нужно.
+==============================================================================
+
+[S00] Пролог
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, wide establishing shot, snowy fairy-tale forest at night under a deep indigo sky with soft stars, foreground: an old wooden table by a window inside a log house, an open glowing book, warm light rising from its pages, an elderly winter wizard in a deep blue embroidered coat leaning over it, finger on a line, snow falling outside the window, cozy amber interior against cold blue night
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S01] Развилка · выбор 1
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, a small child with a lantern standing on a snowy threshold between two paths, on the right a path disappears into tall snow-covered fir trees, on the left a wooden house with warm glowing windows, snow falling, indigo night, wide symmetrical composition
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S02] Тропа · b1a
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, child with a lantern walking into a snow-covered fir forest, trees parting to both sides, a small warm spark of light far ahead between the trunks, footprints in fresh snow, high dark trunks, falling snow, quiet and safe, not dark or threatening
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S03] Крыльцо · b1b
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, child standing on a wooden porch covered with snow, door swung open by itself, warm amber light and frost steam pouring out of the doorway, carved window frames, lantern in the child's hand, cold blue exterior, cozy invitation
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S04] Встреча · merge1
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, elderly winter wizard in a deep blue embroidered coat with a staff meeting a small child with a lantern on a snowy forest path, both seen in three-quarter view, warm light between them, friendly smile, falling snow, tall firs behind, the path continuing into the distance
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S05] Помощь · b2a
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, child's mittened hands adjusting a carrot nose and tying a checkered scarf on a small snowman, the snowman leaning forward and holding out a tiny warm glowing spark in its twig hand, soft snowfall, warm spark lighting both faces, gentle and tender moment
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S06] Мимо · b2b
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, child walking away up a snowy path, back view, a small snowman left behind on the side of the path, snowman slightly drooping but calm, a fading warm spark in its twig hand, cold blue night, melancholy but not sad, wide shot, falling snow
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S07] Терем · merge2
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, a carved wooden fairy-tale house at night, snow on the roof, smoke from the chimney, warm amber light in all the windows, the child standing in the foreground with back to camera, lantern in hand, snowy clearing around, deep indigo sky, wide inviting shot
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S08] Звезда · b3a
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, close-up of a child's mittened hands holding a small warm glowing star, golden light spilling onto the snow and the child's coat, soft bokeh of falling snow behind, intimate, tender, night, shallow depth of field
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S09] Колокольчик · b3b
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, close-up of a small brass bell with a red ribbon resting in a child's mittened hands, soft golden reflections on the metal, quiet snowfall, deep blue background, shallow depth of field
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S10] Пряник · b3c
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, close-up of an oversized decorated gingerbread cookie with white icing patterns in a child's hands, warm amber light, crumbs of sugar, cozy night background with falling snow, shallow depth of field
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S11] Финал F1 · Герой
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, child and a small snowman standing side by side looking at a glowing decorated fir tree, the snowman wearing a checkered scarf, warm golden light from the tree on both of them, falling snow, joyful but calm, wide shot, night
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S12] Финал F2 · Волшебник
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, child holding a warm glowing orb of light in both hands, small sparks and motes swirling around it, the light reflecting on the child's coat and the snow, a decorated fir tree softly blurred behind, magical but warm, not flashy, night
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S13] Финал F3 · Доброе сердце
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, child and small snowman close together, a warm lantern glowing between them, the snowman resting a twig arm on the child's shoulder, soft golden light on both, quiet snowfall, tender mood, close medium shot, night
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+[S14] Финал F4 · Хитринка
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, children's book art, warm gentle mood, limited palette of deep indigo night, cool blue snow, warm amber glow, cream highlights, soft volumetric light, falling snow, vertical 9:16 composition, child looking back over the shoulder with a small smile, holding a gingerbread cookie, the long snowy path behind leading back into the forest, warm light from the house on the right, playful and warm mood, falling snow, medium shot, night
+Negative prompt: text, letters, watermark, logo, signature, frame, borders, photorealistic, 3d render, plastic skin, glossy eyes, anime, manga, scary face, sharp teeth, horror, cluttered background, extra fingers, deformed hands, mutated limbs
+
+==============================================================================
+ПЕРСОНАЖИ · вставлять в промпт кадра при замене или дополнении
+
+[Ребёнок]
+a 6-year-old child seen from behind or three-quarter back view, face mostly hidden, cream knitted hat with two wooden buttons, rust-red knitted scarf, quilted cream puffer coat, soft grey felt boots with fur trim, small brass lantern with a candle inside, rosy cheeks, small rounded hands in mittens
+
+[Дед Мороз]
+kind elderly winter wizard, long silver beard with a few braided strands, deep blue heavy coat with silver embroidery and soft fur trim, tall embroidered hat, carved wooden staff with a small glowing crystal, warm crinkled eyes, gentle smile, not scary, no red suit
+
+[Снеговик]
+small round snowman, three snowballs, crooked carrot nose, two coal eyes, mismatched twig arms, one arm wrapped in a checkered scarf, slightly tilted head, friendly and a bit clumsy, snow dusted on shoulders
+
+==============================================================================
+ПОДСТАНОВКА ФОТО РЕБЁНКА
+
+reference / img2img, сила референса 0.55-0.7, одежда из карточки «Ребёнок» промптом, seed фиксирован.
+
+==============================================================================
+СЛУЖЕБНЫЕ КАДРЫ
+
+[BG01] фон под текстом и загрузкой
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, deep indigo winter night forest, soft and out of focus, blurred snow-covered fir trees, warm amber bokeh lights far between trunks, falling snow, no characters, abstract background, empty space in the center
+Negative prompt: text, letters, watermark, logo, frame, borders, photorealistic, 3d render, people, characters, faces, animals, sharp details, cluttered
+
+[BG02] экран оплаты и «подарок отправлен»
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, a decorated fir tree with a glowing garland seen close up, warm golden bokeh lights, blurred snow, cozy night, no characters, background image, soft focus
+Negative prompt: text, letters, watermark, logo, frame, borders, photorealistic, 3d render, people, faces, cluttered
+
+[TH01] превью ссылки, 1:1
+soft painterly storybook illustration, gouache and colored pencil, visible paper grain, a snowy window of a log house at night with warm amber light inside, a decorated fir tree silhouette in front, falling snow, deep indigo sky, square centered composition, simple and readable at small size
+Negative prompt: text, letters, watermark, logo, frame, borders, photorealistic, 3d render, people, cluttered background

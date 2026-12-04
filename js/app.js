@@ -251,7 +251,15 @@
         scene = s;
         elapsed = 0;
         player.dataset.palette = s.palette || 'aurora';
-        artEl.textContent = artFor(s);
+        if (s.img) {
+          artEl.textContent = '';
+          artEl.style.backgroundImage = "url('assets/scenes/" + s.img + ".webp')";
+          artEl.classList.add('has-photo');
+        } else {
+          artEl.textContent = artFor(s);
+          artEl.style.backgroundImage = '';
+          artEl.classList.remove('has-photo');
+        }
         pillEl.textContent = s.pill || '';
         subEl.textContent = '';
         barEl.style.width = '0%';
