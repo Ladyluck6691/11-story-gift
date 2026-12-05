@@ -173,7 +173,7 @@ const QUEST = {
       next: 'c2'
     },
 
-    b2a: {
+    b2a: { img: 'b2a',
       art: '⛄', palette: 'snow', pill: 'Помощь', duration: 7,
       subs: [
         { t: 0, text: 'Ты поправил[|а] Снеговику морковку и завязал[|а] шарф.' },
