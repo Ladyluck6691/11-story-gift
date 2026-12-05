@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Иллюстрации — проверка</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 22px 22px 60px;
+    background: #11131a; color: #e9e6de;
+    font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+  h1 { font-size: 17px; font-weight: 600; margin: 0; }
+  .spacer { flex: 1; }
+  button {
+    font: inherit; font-size: 13px; padding: 7px 13px; border-radius: 8px;
+    border: 1px solid #2d3241; background: #1a1d26; color: #cfd3de; cursor: pointer;
+  }
+  button:hover { background: #232734; }
+  button.on { background: #2b3a55; border-color: #3d5680; color: #eaf0ff; }
+  .hint { color: #868d9d; font-size: 13px; margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  figure { margin: 0; background: #1a1d26; border: 1px solid #262b38; border-radius: 12px; overflow: hidden; }
+  .box { position: relative; background: #0b0c10; cursor: zoom-in; }
+  .box img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+  body.whole .box img { object-fit: contain; }
+  .box .tag {
+    position: absolute; left: 8px; top: 8px; background: rgba(0,0,0,.62);
+    padding: 2px 7px; border-radius: 6px; font-size: 11px; letter-spacing: .04em;
+  }
+  figcaption {
+    padding: 8px 10px; display: flex; justify-content: space-between;
+    gap: 8px; font-size: 12px; color: #8f96a6;
+  }
+  figcaption b { color: #e9e6de; font-weight: 600; font-size: 13px; }
+  .msg {
+    padding: 18px; border-radius: 12px; background: #1d1a14;
+    border: 1px solid #4a3a1c; color: #e2c98f; font-size: 14px; line-height: 1.6;
+  }
+  .msg code { background: rgba(0,0,0,.4); padding: 1px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Иллюстрации</h1>
+  <span class="spacer"></span>
+  <button id="mode" class="on">Обрезка 9:16</button>
+  <button id="reload">Обновить</button>
+</header>
+<p class="hint">
+  Слева — то, что реально увидит зритель на телефоне: кадр обрезан по вертикали 9:16.
+  Кнопка сверху переключает на картинку целиком. Щелчок по кадру открывает файл в новой вкладке.
+</p>
+<div class="grid" id="grid"></div>
+<script>
+(function () {
+  var grid = document.getElementById("grid");
+  var modeBtn = document.getElementById("mode");
+
+  function rank(n) {
+    var name = n.replace(/\.webp$/i, "").toLowerCase();
+    if (name === "intro") return 0;
+    if (name === "d_intro") return 0.5;
+    if (/^b\d/.test(name)) return 1;
+    if (/^merge/.test(name)) return 2;
+    if (/^f\d/.test(name)) return 3;
+    if (name === "d_outro") return 4;
+    return 5;
+  }
+
+  function card(name) {
+    var fig = document.createElement("figure");
+
+    var box = document.createElement("div");
+    box.className = "box";
+    box.addEventListener("click", function () {
+      window.open("assets/scenes/" + name, "_blank");
+    });
+
+    var img = document.createElement("img");
+    img.src = "assets/scenes/" + name;
+    img.alt = name;
+    img.loading = "lazy";
+
+    var tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = name.replace(/\.webp$/i, "");
+
+    box.appendChild(img);
+    box.appendChild(tag);
+
+    var cap = document.createElement("figcaption");
+    var title = document.createElement("b");
+    title.textContent = name;
+    var size = document.createElement("span");
+    size.textContent = "…";
+    cap.appendChild(title);
+    cap.appendChild(size);
+
+    fig.appendChild(box);
+    fig.appendChild(cap);
+
+    fetch("assets/scenes/" + name, { method: "HEAD" })
+      .then(function (r) {
+        var len = parseInt(r.headers.get("content-length") || "0", 10);
+        size.textContent = len ? Math.round(len / 1024) + " КБ" : "";
+      })
+      .catch(function () { size.textContent = ""; });
+
+    return fig;
+  }
+
+  function showMessage(html) {
+    var d = document.createElement("div");
+    d.className = "msg";
+    d.innerHTML = html;
+    grid.appendChild(d);
+  }
+
+  function load() {
+    grid.innerHTML = "";
+    fetch("assets/scenes/", { cache: "no-store" })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var seen = {};
+        var names = [];
+        Array.prototype.forEach.call(doc.querySelectorAll("a"), function (a) {
+          var href = a.getAttribute("href") || "";
+          var file = href.split("/").pop().split("?")[0];
+          if (/\.webp$/i.test(file) && !seen[file]) {
+            seen[file] = true;
+            names.push(file);
+          }
+        });
+
+        if (!names.length) {
+          showMessage(
+            "В папке <code>assets\\scenes</code> пока нет файлов <code>.webp</code>, либо сервер не отдаёт список файлов.<br><br>" +
+            "Проверьте, что сервер запущен из корня проекта: <code>python -m http.server 8000</code>." +
+            " Страница должна открываться по адресу <code>http://localhost:8000/preview.html</code>."
+          );
+          return;
+        }
+
+        names.sort(function (a, b) {
+          var ra = rank(a), rb = rank(b);
+          if (ra !== rb) return ra - rb;
+          return a < b ? -1 : a > b ? 1 : 0;
+        });
+
+        names.forEach(function (n) { grid.appendChild(card(n)); });
+      })
+      .catch(function () {
+        showMessage(
+          "Не удалось прочитать папку. Скорее всего страница открыта не через сервер, " +
+          "а двойным щелчком по файлу. Откройте <code>http://localhost:8000/preview.html</code>."
+        );
+      });
+  }
+
+  modeBtn.addEventListener("click", function () {
+    var whole = document.body.classList.toggle("whole");
+    modeBtn.classList.toggle("on", !whole);
+    modeBtn.textContent = whole ? "Картинка целиком" : "Обрезка 9:16";
+  });
+
+  document.getElementById("reload").addEventListener("click", load);
+
+  load();
+})();
+</script>
+</body>
+</html>
