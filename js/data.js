@@ -164,7 +164,7 @@ const QUEST = {
       next: 'merge1'
     },
 
-    merge1: {
+    merge1: { img: 'merge1',
       art: '🎅', palette: 'aurora', pill: 'Встреча', duration: 9, nameCard: true,
       subs: [
         { t: 0, text: '«Вот ты где, {name}!» — Дед Мороз улыбается в бороду.' },
