@@ -76,12 +76,12 @@ def patch_app():
         "        }"
     )
     print("--- js/app.js ---")
+    if "artEl.classList.add('has-photo')" in src:
+        print("  already patched, nothing to do")
+        return
     n = src.count(old)
     if n == 0:
-        if "artEl.classList.add('has-photo')" in src:
-            print("  already patched, nothing to do")
-        else:
-            print("  WARN: anchor line not found, app.js untouched")
+        print("  WARN: anchor line not found, app.js untouched")
         return
     if n > 1:
         print("  WARN: anchor found", n, "times, app.js untouched")

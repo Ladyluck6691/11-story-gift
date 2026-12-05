@@ -136,7 +136,7 @@ const QUEST = {
   choiceTimeout: 8,
 
   scenes: {
-    intro: {
+    intro: { img: 'intro',
       art: '❄️', palette: 'aurora', pill: 'Пролог', duration: 11, nameCard: true,
       themedSub: '«И ещё: сказка знает, что {name} любит {about}. Так что будет и про это.»',
       subs: [
