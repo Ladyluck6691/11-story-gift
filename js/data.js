@@ -155,7 +155,7 @@ const QUEST = {
       ],
       next: 'merge1'
     },
-    b1b: {
+    b1b: { img: 'b1b',
       art: '🏠', slot: 'home', palette: 'house', pill: 'Крыльцо', duration: 8,
       subs: [
         { t: 0, text: 'Ты остал[ся|ась] на крыльце — и дверь распахнулась сама.' },
