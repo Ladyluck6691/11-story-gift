@@ -1,5 +1,5 @@
-/* StoryGift — стили. Светлая тема по умолчанию через prefers-color-scheme,
-   тёмная/светлая переключаются атрибутом data-theme (его ставит platform.js из themeParams). */
+/* StoryGift вЂ” СЃС‚РёР»Рё. РЎРІРµС‚Р»Р°СЏ С‚РµРјР° РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ С‡РµСЂРµР· prefers-color-scheme,
+   С‚С‘РјРЅР°СЏ/СЃРІРµС‚Р»Р°СЏ РїРµСЂРµРєР»СЋС‡Р°СЋС‚СЃСЏ Р°С‚СЂРёР±СѓС‚РѕРј data-theme (РµРіРѕ СЃС‚Р°РІРёС‚ platform.js РёР· themeParams). */
 
 :root {
   --accent: #E11D48;
@@ -62,7 +62,7 @@ body { min-height: 100vh; min-height: 100dvh; }
   overflow-x: hidden;
 }
 
-/* Экраны и переходы */
+/* Р­РєСЂР°РЅС‹ Рё РїРµСЂРµС…РѕРґС‹ */
 .screen { animation: fadeIn var(--dur) var(--ease); }
 .screen.leaving { animation: fadeOut var(--dur) var(--ease) forwards; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -93,7 +93,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   font-weight: 600;
 }
 
-/* Кнопки: минимум 48 px в формах, 56-64 px в выборе */
+/* РљРЅРѕРїРєРё: РјРёРЅРёРјСѓРј 48 px РІ С„РѕСЂРјР°С…, 56-64 px РІ РІС‹Р±РѕСЂРµ */
 .btn {
   display: flex;
   align-items: center;
@@ -141,7 +141,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .choice:active { transform: scale(.99); }
 .choice:hover { border-color: var(--gold); }
 
-/* Поля формы */
+/* РџРѕР»СЏ С„РѕСЂРјС‹ */
 .field { display: block; margin-bottom: 14px; }
 .field span { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
 .field input, .field textarea, .field select {
@@ -159,7 +159,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .error { color: var(--accent); font-size: 14px; margin-top: 4px; min-height: 0; }
 
-/* Витрина */
+/* Р’РёС‚СЂРёРЅР° */
 .hero {
   position: relative;
   border-radius: var(--radius-lg);
@@ -191,10 +191,9 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .tariff.active { border-color: var(--gold); background: var(--gold-soft); }
 .tariff .price { font-size: 22px; font-weight: 700; margin-top: 4px; }
 
-/* Сцена квеста — карточка вместо видео */
+/* РЎС†РµРЅР° РєРІРµСЃС‚Р° вЂ” РєР°СЂС‚РѕС‡РєР° РІРјРµСЃС‚Рѕ РІРёРґРµРѕ */
 .scene {
   position: relative;
-  aspect-ratio: 4 / 5;
   max-height: 58vh;
   width: 100%;
   border-radius: var(--radius-lg);
@@ -236,7 +235,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 
 .choices-wrap { min-height: 60px; }
 
-/* Финал */
+/* Р¤РёРЅР°Р» */
 .finale { text-align: center; }
 .finale .scene-art { position: relative; height: 180px; font-size: 80px; }
 
@@ -247,7 +246,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   font-size: 14px; word-break: break-all;
 }
 
-/* Панель (шторка) и тост */
+/* РџР°РЅРµР»СЊ (С€С‚РѕСЂРєР°) Рё С‚РѕСЃС‚ */
 .sheet-backdrop {
   position: fixed; inset: 0; background: rgba(0,0,0,.5);
   animation: fadeIn var(--dur) var(--ease); z-index: 40;
@@ -278,7 +277,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
 
-/* Узкие экраны 320 px */
+/* РЈР·РєРёРµ СЌРєСЂР°РЅС‹ 320 px */
 @media (max-width: 360px) {
   h1 { font-size: 23px; }
   .tariffs { grid-template-columns: 1fr; }
@@ -286,12 +285,12 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 }
 
 /* ==================================================================
-   Экраны-конструктор: шапка, шаги, карточки, тарифы, финалы, плеер
+   Р­РєСЂР°РЅС‹-РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ: С€Р°РїРєР°, С€Р°РіРё, РєР°СЂС‚РѕС‡РєРё, С‚Р°СЂРёС„С‹, С„РёРЅР°Р»С‹, РїР»РµРµСЂ
    ================================================================== */
 
 [hidden] { display: none !important; }
 
-/* Шапка экрана */
+/* РЁР°РїРєР° СЌРєСЂР°РЅР° */
 .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .icon-btn {
   width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%;
@@ -301,7 +300,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .icon-btn:active { transform: scale(.96); }
 .topbar__title { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
 
-/* Тихая шапка: подпись по центру, стрелка — призрачная, без белой плашки */
+/* РўРёС…Р°СЏ С€Р°РїРєР°: РїРѕРґРїРёСЃСЊ РїРѕ С†РµРЅС‚СЂСѓ, СЃС‚СЂРµР»РєР° вЂ” РїСЂРёР·СЂР°С‡РЅР°СЏ, Р±РµР· Р±РµР»РѕР№ РїР»Р°С€РєРё */
 .topbar--quiet { justify-content: center; position: relative; margin-bottom: 2px; }
 .topbar--quiet .icon-btn {
   position: absolute; left: 0; width: 34px; height: 34px;
@@ -313,7 +312,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 }
 .topbar--quiet + .phone { margin-top: 10px; }
 
-/* Факты на витрине */
+/* Р¤Р°РєС‚С‹ РЅР° РІРёС‚СЂРёРЅРµ */
 .facts { display: flex; gap: 20px; list-style: none; padding: 0; margin: 18px 0 0; }
 .facts li { display: flex; flex-direction: column; gap: 2px; }
 .facts b { font-size: 20px; line-height: 1; color: #FFF6E5; }
@@ -323,7 +322,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .hero--small { padding: 22px 20px; }
 .hero h1 { position: relative; }
 
-/* Карточка демо на витрине */
+/* РљР°СЂС‚РѕС‡РєР° РґРµРјРѕ РЅР° РІРёС‚СЂРёРЅРµ */
 .demo-card {
   display: flex; align-items: center; gap: 12px; width: 100%;
   text-align: left; font-family: inherit; font-size: 15px;
@@ -335,7 +334,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .demo-card__body b { font-size: 15px; }
 .demo-card__arrow { color: var(--muted); flex: 0 0 auto; }
 
-/* Переключатель-строка */
+/* РџРµСЂРµРєР»СЋС‡Р°С‚РµР»СЊ-СЃС‚СЂРѕРєР° */
 .switch-row {
   display: flex; align-items: flex-start; gap: 10px;
   font-size: 14px; line-height: 1.4; color: var(--muted); margin: 4px 0 14px;
@@ -345,7 +344,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .preview-line { display: flex; flex-direction: column; gap: 4px; }
 .preview-line b { font-size: 20px; color: var(--gold); }
 
-/* Чипы интересов */
+/* Р§РёРїС‹ РёРЅС‚РµСЂРµСЃРѕРІ */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   min-height: 44px; padding: 10px 16px; border-radius: 999px;
@@ -355,10 +354,9 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 }
 .chip.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); font-weight: 600; }
 
-/* Слот фото */
+/* РЎР»РѕС‚ С„РѕС‚Рѕ */
 .photo-slot {
   display: flex; align-items: center; justify-content: center;
-  width: 100%; aspect-ratio: 1 / 1; max-height: 300px; padding: 0;
   border-radius: var(--radius-lg); border: 2px dashed var(--border);
   background: var(--surface-2); color: var(--muted);
   font-family: inherit; font-size: 15px; cursor: pointer; overflow: hidden;
@@ -370,7 +368,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .note b { display: block; margin-bottom: 6px; font-size: 15px; }
 .note p { margin: 0; }
 
-/* Строки заказа */
+/* РЎС‚СЂРѕРєРё Р·Р°РєР°Р·Р° */
 .row-line {
   display: flex; align-items: center; gap: 10px; width: 100%;
   padding: 12px 0; border: 0; border-bottom: 1px solid var(--border);
@@ -387,7 +385,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 }
 .row-line--total .row-line__value { font-size: 18px; }
 
-/* Тарифы */
+/* РўР°СЂРёС„С‹ */
 .tariff-list { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
 .tariff {
   position: relative; display: flex; flex-direction: column; gap: 4px;
@@ -401,7 +399,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .tariff b { font-size: 17px; }
 .tariff .price { font-size: 24px; font-weight: 700; line-height: 1.1; }
 .tariff .muted { font-size: 13px; line-height: 1.4; }
-/* Один тариф — карточка не кликабельна, выбирать нечего */
+/* РћРґРёРЅ С‚Р°СЂРёС„ вЂ” РєР°СЂС‚РѕС‡РєР° РЅРµ РєР»РёРєР°Р±РµР»СЊРЅР°, РІС‹Р±РёСЂР°С‚СЊ РЅРµС‡РµРіРѕ */
 .tariff.is-single { cursor: default; }
 .tariff__features { margin: 6px 0 0; padding-left: 18px; }
 .tariff__features li { font-size: 13px; line-height: 1.5; color: var(--muted); }
@@ -411,7 +409,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   font-size: 11px; font-weight: 700; letter-spacing: .02em;
 }
 
-/* Оплата */
+/* РћРїР»Р°С‚Р° */
 .pay-screen { padding-top: 72px; }
 .spinner {
   width: 46px; height: 46px; margin: 0 auto 20px; border-radius: 50%;
@@ -420,7 +418,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Финалы */
+/* Р¤РёРЅР°Р»С‹ */
 .finale { text-align: center; padding-top: 6px; }
 .finale__art { font-size: 76px; line-height: 1; margin-bottom: 10px; animation: float 4s ease-in-out infinite; }
 .finale h1 { margin: 10px 0 8px; }
@@ -438,7 +436,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .finale-card__art { font-size: 32px; line-height: 1; }
 .finale-card b { font-size: 14px; }
 
-/* Телефон-макет */
+/* РўРµР»РµС„РѕРЅ-РјР°РєРµС‚ */
 .phone {
   position: relative; max-width: 300px; margin: 18px auto;
   padding: 12px; border-radius: 40px; background: #0F0F14;
@@ -459,14 +457,14 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .phone .name-card strong { font-size: 15px; }
 .phone .name-card { top: 44px; padding: 6px 14px; }
 
-/* Открытие подарка */
+/* РћС‚РєСЂС‹С‚РёРµ РїРѕРґР°СЂРєР° */
 .gift-open { position: relative; text-align: center; padding: 56px 8px 24px; overflow: hidden; }
 .gift-open .snow { position: absolute; inset: 0; pointer-events: none; opacity: .5; }
 .gift-open__art { font-size: 92px; line-height: 1; margin-bottom: 12px; animation: float 4s ease-in-out infinite; }
 .gift-open h1 { margin-bottom: 6px; }
 
 /* ==================================================================
-   Плеер квеста
+   РџР»РµРµСЂ РєРІРµСЃС‚Р°
    ================================================================== */
 .stage-root { height: min(62vh, 520px); margin-bottom: 14px; }
 .play-wrap .stage-root { height: min(72vh, 640px); }
@@ -489,7 +487,6 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 
 .stage__orb {
   position: absolute; top: -14%; left: 50%; transform: translateX(-50%);
-  width: 78%; aspect-ratio: 1 / 1; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 226, 160, .38) 0%, rgba(255, 200, 120, .10) 45%, transparent 70%);
   filter: blur(6px); pointer-events: none;
 }
@@ -612,7 +609,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 }
 
 /* =================================================================
-   Поздравление — шаг «что вы скажете» и карточка в финале
+   РџРѕР·РґСЂР°РІР»РµРЅРёРµ вЂ” С€Р°Рі В«С‡С‚Рѕ РІС‹ СЃРєР°Р¶РµС‚РµВ» Рё РєР°СЂС‚РѕС‡РєР° РІ С„РёРЅР°Р»Рµ
    ================================================================= */
 
 .chips--tones { gap: 8px; margin-bottom: 18px; }
@@ -631,7 +628,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 16px;            /* 16px — чтобы iOS не зумил при фокусе */
+  font-size: 16px;            /* 16px вЂ” С‡С‚РѕР±С‹ iOS РЅРµ Р·СѓРјРёР» РїСЂРё С„РѕРєСѓСЃРµ */
   line-height: 1.5;
 }
 .field--area textarea:focus {
@@ -652,11 +649,11 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .linkbtn:focus { outline: none; }
 .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-/* Карточка */
+/* РљР°СЂС‚РѕС‡РєР° */
 .greet-card {
   position: relative;
   margin: 0 0 18px;
-  text-align: left;                       /* финал центрирует всё вокруг */
+  text-align: left;                       /* С„РёРЅР°Р» С†РµРЅС‚СЂРёСЂСѓРµС‚ РІСЃС‘ РІРѕРєСЂСѓРі */
   border-radius: var(--radius-lg);
   border: 1px solid rgba(212, 165, 69, 0.5);
   background: linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%);
@@ -671,7 +668,6 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 
 .greet-card__frame { padding: 18px 18px 0; }
 .greet-card__frame img {
-  display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
   border-radius: 18px;
   border: 3px solid var(--gold);
   box-shadow: 0 8px 22px rgba(212, 165, 69, 0.35);
@@ -688,7 +684,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .greet-card__body {
   margin: 0 0 12px;
   font-size: 16px; line-height: 1.55;
-  white-space: pre-wrap;                  /* сохраняем переносы строк */
+  white-space: pre-wrap;                  /* СЃРѕС…СЂР°РЅСЏРµРј РїРµСЂРµРЅРѕСЃС‹ СЃС‚СЂРѕРє */
 }
 .greet-card__wish {
   margin: 0 0 12px; padding-left: 12px;
@@ -701,7 +697,7 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   font-size: 14px; color: var(--muted); text-align: right;
 }
 
-/* Варианты */
+/* Р’Р°СЂРёР°РЅС‚С‹ */
 .greet-card--preview { box-shadow: none; opacity: .96; }
 .greet-card--preview .greet-card__wish {
   border-left-color: var(--border);
@@ -718,12 +714,12 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   .greet-card { animation: none; }
 }
 
-/* Демо: служебная ссылка «пропустить» по центру под плеером */
+/* Р”РµРјРѕ: СЃР»СѓР¶РµР±РЅР°СЏ СЃСЃС‹Р»РєР° В«РїСЂРѕРїСѓСЃС‚РёС‚СЊВ» РїРѕ С†РµРЅС‚СЂСѓ РїРѕРґ РїР»РµРµСЂРѕРј */
 .demo-skip { display: flex; justify-content: center; padding: 6px 0 2px; }
 .demo-hint.is-done { display: none; }
 
 
-/* ---------- Род получателя: сегмент-переключатель ---------- */
+/* ---------- Р РѕРґ РїРѕР»СѓС‡Р°С‚РµР»СЏ: СЃРµРіРјРµРЅС‚-РїРµСЂРµРєР»СЋС‡Р°С‚РµР»СЊ ---------- */
 .field--plain { display: block; margin: 4px 0 16px; }
 .field--plain > span:first-child { display: block; margin-bottom: 8px; }
 .field--plain > .muted { display: block; margin-top: 8px; }
@@ -739,12 +735,12 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 }
 .seg__btn.active { background: var(--gold-soft); color: var(--gold); font-weight: 600; }
 
-/* Иконка интереса в чипе */
+/* РРєРѕРЅРєР° РёРЅС‚РµСЂРµСЃР° РІ С‡РёРїРµ */
 .chip { display: inline-flex; align-items: center; gap: 7px; }
 
-/* ---------- Развилка: пока идёт выбор, сцена приглушается ----------
-   Панель с двумя крупными кнопками должна читаться как единственное
-   действие на экране, а не как подпись поверх картинки. */
+/* ---------- Р Р°Р·РІРёР»РєР°: РїРѕРєР° РёРґС‘С‚ РІС‹Р±РѕСЂ, СЃС†РµРЅР° РїСЂРёРіР»СѓС€Р°РµС‚СЃСЏ ----------
+   РџР°РЅРµР»СЊ СЃ РґРІСѓРјСЏ РєСЂСѓРїРЅС‹РјРё РєРЅРѕРїРєР°РјРё РґРѕР»Р¶РЅР° С‡РёС‚Р°С‚СЊСЃСЏ РєР°Рє РµРґРёРЅСЃС‚РІРµРЅРЅРѕРµ
+   РґРµР№СЃС‚РІРёРµ РЅР° СЌРєСЂР°РЅРµ, Р° РЅРµ РєР°Рє РїРѕРґРїРёСЃСЊ РїРѕРІРµСЂС… РєР°СЂС‚РёРЅРєРё. */
 .player.is-choosing .stage__vignette {
   background: radial-gradient(120% 80% at 50% 100%, rgba(6, 10, 24, 0.92) 0%, rgba(6, 10, 24, 0.72) 55%, rgba(6, 10, 24, 0.45) 100%);
 }
@@ -756,10 +752,10 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .choices__btn { min-height: 60px; }
 
 /* ------------------------------------------------------------------
-   Список в шторке «Как это работает».
-   Раньше стилей не было вовсе: <b> и <span> шли инлайном, поэтому
-   «Введите имя» слипалось с описанием, а к автоматической нумерации <ol>
-   добавлялась ручная «1.» — выходило «1. 1. Введите имя».
+   РЎРїРёСЃРѕРє РІ С€С‚РѕСЂРєРµ В«РљР°Рє СЌС‚Рѕ СЂР°Р±РѕС‚Р°РµС‚В».
+   Р Р°РЅСЊС€Рµ СЃС‚РёР»РµР№ РЅРµ Р±С‹Р»Рѕ РІРѕРІСЃРµ: <b> Рё <span> С€Р»Рё РёРЅР»Р°Р№РЅРѕРј, РїРѕСЌС‚РѕРјСѓ
+   В«Р’РІРµРґРёС‚Рµ РёРјСЏВ» СЃР»РёРїР°Р»РѕСЃСЊ СЃ РѕРїРёСЃР°РЅРёРµРј, Р° Рє Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРѕР№ РЅСѓРјРµСЂР°С†РёРё <ol>
+   РґРѕР±Р°РІР»СЏР»Р°СЃСЊ СЂСѓС‡РЅР°СЏ В«1.В» вЂ” РІС‹С…РѕРґРёР»Рѕ В«1. 1. Р’РІРµРґРёС‚Рµ РёРјСЏВ».
    ------------------------------------------------------------------ */
 .how-list {
   margin: 0 0 14px;
@@ -778,9 +774,9 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .sheet .btn { margin-top: 4px; }
 
 
-/* ---------- Счётчик символов поздравления ----------
-   По умолчанию пустой: «161 / 280» читается как «текст №161 из 280».
-   Появляется только когда длина начинает иметь значение. */
+/* ---------- РЎС‡С‘С‚С‡РёРє СЃРёРјРІРѕР»РѕРІ РїРѕР·РґСЂР°РІР»РµРЅРёСЏ ----------
+   РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ РїСѓСЃС‚РѕР№: В«161 / 280В» С‡РёС‚Р°РµС‚СЃСЏ РєР°Рє В«С‚РµРєСЃС‚ в„–161 РёР· 280В».
+   РџРѕСЏРІР»СЏРµС‚СЃСЏ С‚РѕР»СЊРєРѕ РєРѕРіРґР° РґР»РёРЅР° РЅР°С‡РёРЅР°РµС‚ РёРјРµС‚СЊ Р·РЅР°С‡РµРЅРёРµ. */
 .counter {
   font-variant-numeric: tabular-nums;
   font-size: 13px;
@@ -790,9 +786,9 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .counter.is-near { color: #A9761B; font-weight: 600; }
 .counter.is-full { color: var(--accent); font-weight: 700; }
 
-/* ---------- Отметка выбранного тарифа ----------
-   Рамка и заливка золотом намекали на выбор, но точку выбора не показывали:
-   человек не мог сопоставить цену в кнопке с карточкой. */
+/* ---------- РћС‚РјРµС‚РєР° РІС‹Р±СЂР°РЅРЅРѕРіРѕ С‚Р°СЂРёС„Р° ----------
+   Р Р°РјРєР° Рё Р·Р°Р»РёРІРєР° Р·РѕР»РѕС‚РѕРј РЅР°РјРµРєР°Р»Рё РЅР° РІС‹Р±РѕСЂ, РЅРѕ С‚РѕС‡РєСѓ РІС‹Р±РѕСЂР° РЅРµ РїРѕРєР°Р·С‹РІР°Р»Рё:
+   С‡РµР»РѕРІРµРє РЅРµ РјРѕРі СЃРѕРїРѕСЃС‚Р°РІРёС‚СЊ С†РµРЅСѓ РІ РєРЅРѕРїРєРµ СЃ РєР°СЂС‚РѕС‡РєРѕР№. */
 .tariff__check {
   position: absolute; top: 12px; right: 12px;
   width: 22px; height: 22px; border-radius: 50%;
@@ -814,3 +810,11 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   filter: none;
   font-size: 0;
 }
+.finale__art{font-size:0!important;animation:none!important;width:100%!important;height:auto!important;aspect-ratio:3/2!important;border-radius:18px;background:url(../assets/scenes/merge3.webp) center/cover no-repeat!important}
+.finale__art{background-size:contain!important;background-color:#dfe8f2!important}
+.finale__art{background-size:contain!important;background-color:#dfe8f2!important}
+.finale__art{width:58%!important;max-width:250px!important;margin-left:auto!important;margin-right:auto!important;height:auto!important;aspect-ratio:2/5!important;background-size:cover!important;background-position:center!important;border-radius:18px!important}
+.finale__art{display:none!important}
+.finale__art{background-image:url(../assets/scenes/finale1.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+.finale__art{display:block!important;height:auto!important;font-size:0!important;line-height:0!important;max-width:210px;margin:0 auto 16px!important;aspect-ratio:9/16;border-radius:16px!important;background-image:url(../assets/scenes/finale1.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+.finale__art{display:block!important;width:100%!important;max-width:250px!important;height:auto!important;aspect-ratio:9/16!important;margin:0 auto 14px!important;padding:0!important;font-size:0!important;line-height:0!important;border-radius:18px!important;overflow:hidden!important;background-color:transparent!important;background-image:url(../assets/scenes/finale1.webp)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;animation:none!important}

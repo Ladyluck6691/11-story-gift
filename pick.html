@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Выбор картинок</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:0 0 50px;background:#1E1B18;color:#F3EDE4;
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:rgba(30,27,24,.96);
+         border-bottom:1px solid #3A332C;padding:14px 20px}
+  h1{font-size:17px;margin:0 0 3px;font-weight:650}
+  .sub{font-size:12.5px;color:#A2958A}
+  main{padding:18px 20px;display:grid;gap:14px;
+       grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .card{background:#272220;border:1px solid #3A332C;border-radius:14px;overflow:hidden}
+  .num{position:relative}
+  .num img{display:block;width:100%;height:200px;object-fit:cover;background:#1A1715}
+  .badge{position:absolute;top:9px;left:9px;background:#C9A227;color:#241F16;
+         font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
+  .meta{padding:8px 11px 10px;font:12px/1.4 ui-monospace,Consolas,monospace;color:#9C8F83;
+        display:flex;justify-content:space-between;gap:8px}
+  .warn{margin:20px;padding:16px;border-radius:12px;background:#3A2A1A;
+        border:1px solid #6B4A22;font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Что лежит в Загрузках</h1>
+  <div class="sub">Каждая картинка под своим номером. Скажите номера нужных — соберу команду.</div>
+</header>
+<main id="grid"><div class="warn">Загрузка…</div></main>
+
+<script>
+fetch('assets/scenes/manifest.json', {cache:'no-store'})
+  .then(r => r.json())
+  .then(list => {
+    const picks = list
+      .filter(n => /^pick\d+/i.test(n))
+      .sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    if (!picks.length) {
+      grid.innerHTML = '<div class="warn">Файлов pick01… не нашлось. ' +
+        'Команда не выполнилась или не нашла картинок в Загрузках.</div>';
+      return;
+    }
+    picks.forEach(name => {
+      const n = parseInt(name.match(/\d+/)[0], 10);
+      const card = document.createElement('div');
+      card.className = 'card';
+      const img = new Image();
+      img.loading = 'lazy';
+      img.src = 'assets/scenes/' + name;
+      const num = document.createElement('div');
+      num.className = 'num';
+      const badge = document.createElement('div');
+      badge.className = 'badge';
+      badge.textContent = '№ ' + n;
+      num.appendChild(img);
+      num.appendChild(badge);
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const left = document.createElement('span');
+      left.textContent = name;
+      const right = document.createElement('span');
+      img.onload = () => { right.textContent = img.naturalWidth + '×' + img.naturalHeight; };
+      meta.appendChild(left);
+      meta.appendChild(right);
+      card.appendChild(num);
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  })
+  .catch(() => {
+    document.getElementById('grid').innerHTML =
+      '<div class="warn">Не удалось прочитать manifest.json. Откройте страницу через localhost, а не как файл.</div>';
+  });
+</script>
+</body>
+</html>

@@ -170,9 +170,17 @@ const QUEST = {
         { t: 0, text: '«Вот ты где, {name}!» — Дед Мороз улыбается в бороду.' },
         { t: 4.5, text: '«По дороге встретишь Снеговика. Он замёрз и очень ждёт помощи.»' }
       ],
-      next: 'c2'
+      next: 'b2'
     },
 
+    b2: { img: 'b2',
+      art: '⛄', palette: 'snow', pill: 'Поляна', duration: 8,
+      subs: [
+        { t: 0, text: 'На поляне — Снеговик. Стоит один, морковка набок.' },
+        { t: 4, text: 'Он смотрит на тебя и будто ждёт чего-то.' }
+      ],
+      next: 'c2'
+    },
     b2a: { img: 'b2a',
       art: '⛄', palette: 'snow', pill: 'Помощь', duration: 7,
       subs: [
@@ -181,7 +189,7 @@ const QUEST = {
       ],
       next: 'merge2'
     },
-    b2b: {
+    b2b: { img: 'b2b',
       art: '⛄', palette: 'snow', pill: 'Мимо', duration: 7,
       subs: [
         { t: 0, text: 'Ты [прошёл|прошла] мимо — очень спешил[|а].' },
@@ -189,8 +197,16 @@ const QUEST = {
       ],
       next: 'merge2'
     },
+    b2c: { img: 'b2c',
+      art: '\u26C4', palette: 'snow', pill: '\u041F\u0440\u0438\u0432\u0435\u0442', duration: 7,
+      subs: [
+        { t: 0, text: '\u0422\u044B [\u043F\u043E\u0437\u0434\u043E\u0440\u043E\u0432\u0430\u043B\u0441\u044F|\u043F\u043E\u0437\u0434\u043E\u0440\u043E\u0432\u0430\u043B\u0430\u0441\u044C] \u2014 \u043F\u0440\u043E\u0441\u0442\u043E \u0442\u0430\u043A, \u043D\u0438 \u0437\u0430 \u0447\u0435\u043C.' },
+        { t: 3.5, text: '\u0421\u043D\u0435\u0433\u043E\u0432\u0438\u043A \u043C\u043E\u0440\u0433\u043D\u0443\u043B. \u0415\u043C\u0443 \u0434\u0430\u0432\u043D\u043E \u043D\u0438\u043A\u0442\u043E \u043D\u0435 \u0433\u043E\u0432\u043E\u0440\u0438\u043B \u00AB\u043F\u0440\u0438\u0432\u0435\u0442\u00BB.' }
+      ],
+      next: 'merge2'
+    },
 
-    merge2: {
+    merge2: { img: 'merge2',
       art: '🏰', slot: 'tower', palette: 'castle', pill: 'Терем', duration: 8, nameCard: true,
       subs: [
         { t: 0, text: 'Впереди — терем, и в окнах уже горит свет.' },
@@ -199,20 +215,31 @@ const QUEST = {
       next: 'c3'
     },
 
-    b3a: {
+    b3a: { img: 'b3a',
       art: '⭐', palette: 'gold', pill: 'Звезда', duration: 6,
       subs: [{ t: 0, text: 'Ты выбрал[|а] звезду — она тёплая, как ладонь.' }],
-      next: 'FINALE'
+      next: 'merge3'
     },
-    b3b: {
+    merge3: { img: 'merge3', palette: 'gold', pill: '\u041f\u043e\u0434\u0430\u0440\u043e\u043a', duration: 7, subs: [{ t: 0, text: '{name}, \u0442\u0440\u043e\u0439\u043a\u0430 \u0443\u0436\u0435 \u0436\u0434\u0451\u0442.' }], next: 'GIFT_TREE' },
+    tree_star: { img: 'tree_star', palette: 'gold', pill: '\u0401\u043b\u043a\u0430', duration: 7,
+      subs: [{ t: 0, text: '\u0417\u0432\u0435\u0437\u0434\u0430 \u0432\u0441\u043f\u044b\u0445\u043d\u0443\u043b\u0430 \u2014 \u0438 \u0451\u043b\u043a\u0430 \u0437\u0430\u0441\u0438\u044f\u043b\u0430.' }],
+      next: 'FINALE' },
+    tree_bell: { img: 'tree_bell', palette: 'gold', pill: '\u0401\u043b\u043a\u0430', duration: 7,
+      subs: [{ t: 0, text: '\u041a\u043e\u043b\u043e\u043a\u043e\u043b\u044c\u0447\u0438\u043a \u0437\u0430\u0437\u0432\u0435\u043d\u0435\u043b \u2014 \u0438 \u0451\u043b\u043a\u0430 \u043e\u0442\u0432\u0435\u0442\u0438\u043b\u0430.' }],
+      next: 'FINALE' },
+    tree_ginger: { img: 'tree_ginger', palette: 'gold', pill: '\u0401\u043b\u043a\u0430', duration: 7,
+      subs: [{ t: 0, text: '\u041f\u0440\u044f\u043d\u0438\u043a \u043b\u0451\u0433 \u043d\u0430 \u0432\u0435\u0442\u043a\u0443 \u2014 \u0438 \u0437\u0430\u043f\u0430\u0445\u043b\u043e \u0434\u043e\u043c\u043e\u043c.' }],
+      next: 'FINALE' },
+
+    b3b: { img: 'b3b',
       art: '🔔', palette: 'gold', pill: 'Колокольчик', duration: 6,
       subs: [{ t: 0, text: 'Ты выбрал[|а] колокольчик — он звенит тихо-тихо.' }],
-      next: 'FINALE'
+      next: 'merge3'
     },
-    b3c: {
+    b3c: { img: 'b3c',
       art: '🍪', palette: 'gold', pill: 'Пряник', duration: 6,
       subs: [{ t: 0, text: 'Ты выбрал[|а] пряник — самый большой на свете.' }],
-      next: 'FINALE'
+      next: 'merge3'
     }
   },
 
@@ -225,10 +252,11 @@ const QUEST = {
       ]
     },
     c2: {
-      id: 'c2', prompt: 'Снеговик просит помощи', default: 'help',
+      id: 'c2', prompt: 'Снеговик стоит и смотрит', default: 'help',
       options: [
-        { id: 'help', label: 'Помочь', icon: '🤝', to: 'b2a' },
-        { id: 'skip', label: 'Пройти мимо', icon: '👣', to: 'b2b' }
+        { id: 'help',  label: '\u041F\u043E\u043C\u043E\u0447\u044C',        icon: '\uD83E\uDD1D', to: 'b2a' },
+        { id: 'hello', label: '\u041F\u043E\u0437\u0434\u043E\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F', icon: '\uD83D\uDC4B', to: 'b2c' },
+        { id: 'skip',  label: '\u041F\u0440\u043E\u0439\u0442\u0438 \u043C\u0438\u043C\u043E',   icon: '\uD83D\uDC63', to: 'b2b' }
       ]
     },
     c3: {
@@ -238,28 +266,34 @@ const QUEST = {
         { id: 'bell', label: 'Колокольчик', icon: '🔔', to: 'b3b' },
         { id: 'ginger', label: 'Пряник', icon: '🍪', to: 'b3c' }
       ]
+    },
+    GIFT_TREE: {
+      id: 'GIFT_TREE', prompt: 'Чем украсим ёлку?', default: 'star',
+      options: [
+        { id: 'star', label: 'Звездой', icon: '⭐', to: 'tree_star' },
+        { id: 'bell', label: 'Колокольчиком', icon: '🔔', to: 'tree_bell' },
+        { id: 'ginger', label: 'Пряником', icon: '🍪', to: 'tree_ginger' }
+      ]
     }
   },
 
   finales: {
-    F1: { art: '🦸', title: 'Ты — [Герой|Героиня]!', text: '{name}, ты не [прошёл|прошла] мимо, и сказка это запомнила.',
-         wish: 'В новой сказке не обязательно быть героем каждый день. Достаточно не проходить мимо.' },
-    F2: { art: '🔮', title: 'Ты — [Волшебник|Волшебница]!', text: '{name}, у тебя в руках оказалось настоящее волшебство.',
-         wish: 'Настоящее волшебство не блестит — оно греет. Ты уже умеешь его находить.' },
-    F3: { art: '💛', title: 'Доброе сердце', text: '{name}, твоя доброта теплее любого фонаря.',
-         wish: 'Твоя доброта — это не «мелочь» и не «помощь по пути». Это самое большое, что у тебя есть.' },
-    F4: { art: '😉', title: 'Ты — [Хитрец|Хитрюга]!', text: '{name}, ты выбрал[|а] свой путь — и он всё равно привёл к подарку.',
-         wish: 'Обходной путь — тоже путь. Главное, чтобы в конце было куда вернуться.' }
+    F1: { art: '\uD83E\uDDE3', img: 'finale_help', title: '\u0414\u043E\u0431\u0440\u043E\u0435 \u0441\u0435\u0440\u0434\u0446\u0435',
+         text: '\u0422\u044B [\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u043B\u0441\u044F|\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u043B\u0430\u0441\u044C] \u0438 [\u0437\u0430\u0432\u044F\u0437\u0430\u043B|\u0437\u0430\u0432\u044F\u0437\u0430\u043B\u0430] \u0448\u0430\u0440\u0444\u0438\u043A \u2014 \u0430 \u043E\u043D \u0431\u044B\u043B \u0441\u043E\u0432\u0441\u0435\u043C \u0445\u043E\u043B\u043E\u0434\u043D\u044B\u0439.',
+         wish: '\u0414\u043E\u0431\u0440\u043E\u0442\u0430 \u2014 \u043D\u0435 \u043F\u043E\u0434\u0432\u0438\u0433. \u042D\u0442\u043E \u043F\u0440\u043E\u0441\u0442\u043E \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C\u0441\u044F, \u043A\u043E\u0433\u0434\u0430 \u043C\u043E\u0433 \u043F\u0440\u043E\u0439\u0442\u0438.' },
+    F2: { art: '\uD83D\uDCAC', img: 'finale_hello', title: '\u0422\u0451\u043F\u043B\u043E\u0435 \u0441\u043B\u043E\u0432\u043E',
+         text: '\u0422\u044B \u043D\u0435 [\u043F\u0440\u043E\u0448\u0451\u043B|\u043F\u0440\u043E\u0448\u043B\u0430] \u043C\u043E\u043B\u0447\u0430 \u2014 \u0438 \u0421\u043D\u0435\u0433\u043E\u0432\u0438\u043A\u0443 \u0441\u0442\u0430\u043B\u043E \u0442\u0435\u043F\u043B\u0435\u0435.',
+         wish: '\u0418\u043D\u043E\u0433\u0434\u0430 \u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043E\u0434\u043D\u043E\u0433\u043E \u0441\u043B\u043E\u0432\u0430. \u041D\u0435 \u0431\u043E\u043B\u044C\u0448\u043E\u0433\u043E, \u0430 \u0442\u0451\u043F\u043B\u043E\u0433\u043E.' },
+    F3: { art: '\uD83D\uDC63', img: 'finale_past', title: '\u041F\u0443\u0442\u044C \u0442\u043E\u0440\u043E\u043F\u044B\u0448\u043A\u0438',
+         text: '\u041C\u043E\u0436\u0435\u0442, \u0442\u044B [\u0441\u043F\u0435\u0448\u0438\u043B|\u0441\u043F\u0435\u0448\u0438\u043B\u0430], \u0430 \u043C\u043E\u0436\u0435\u0442, \u043F\u0440\u043E\u0441\u0442\u043E \u043D\u0435 [\u0437\u043D\u0430\u043B|\u0437\u043D\u0430\u043B\u0430], \u0447\u0442\u043E \u0441\u043A\u0430\u0437\u0430\u0442\u044C.',
+         wish: '\u0422\u043E\u0440\u043E\u043F\u044B\u0436\u043A\u0430\u043C \u0442\u043E\u0436\u0435 \u0434\u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043F\u043E\u0434\u0430\u0440\u043E\u043A. \u0413\u043B\u0430\u0432\u043D\u043E\u0435 \u2014 \u0438\u043D\u043E\u0433\u0434\u0430 \u043E\u0433\u043B\u044F\u0434\u044B\u0432\u0430\u0442\u044C\u0441\u044F.' }
   },
 
-  /* Матрица финалов: ключ = выбор C2 + "|" + выбор C3 */
+  /* finaleMatrix: key = C2 choice + "|" + C3 choice */
   finaleMatrix: {
-    'help|star': 'F1',
-    'help|bell': 'F2',
-    'help|ginger': 'F3',
-    'skip|star': 'F2',
-    'skip|bell': 'F3',
-    'skip|ginger': 'F4'
+    'help|star': 'F1',  'help|bell': 'F1',  'help|ginger': 'F1',
+    'hello|star': 'F2', 'hello|bell': 'F2', 'hello|ginger': 'F2',
+    'skip|star': 'F3',  'skip|bell': 'F3',  'skip|ginger': 'F3'
   }
 };
 

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Галерея кадров — 11-story-gift</title>
+<style>
+  :root{
+    --bg:#FBF7F1; --surface:#fff; --text:#221E1A; --muted:#7A7168;
+    --gold:#C9A227; --gold-soft:#F6EDD4; --border:#E7DFD3; --radius:16px;
+    --ok:#3F7A4E; --warn:#B4741E;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 0 60px; background:var(--bg); color:var(--text);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  header{
+    position:sticky; top:0; z-index:10; background:rgba(251,247,241,.95);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--border);
+    padding:14px 20px 12px;
+  }
+  h1{font-size:17px; margin:0 0 2px; font-weight:650}
+  .sub{font-size:12.5px; color:var(--muted); margin-bottom:12px}
+  .bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .chip{
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:999px; padding:6px 13px; font-size:13px; cursor:pointer; font-family:inherit;
+  }
+  .chip:hover{border-color:var(--gold)}
+  .chip.on{background:var(--gold-soft); border-color:var(--gold); color:#5b4a0f; font-weight:600}
+  input[type=search]{
+    flex:1; min-width:160px; border:1px solid var(--border); border-radius:999px;
+    padding:7px 14px; font:inherit; font-size:13px; background:var(--surface);
+  }
+  input[type=search]:focus{outline:none; border-color:var(--gold)}
+  .count{font-size:12.5px; color:var(--muted); margin-top:10px}
+  .count b{color:var(--ok)}
+  .count i{color:var(--warn); font-style:normal}
+  main{padding:18px 20px; display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .card.missing{border-style:dashed; border-color:#DCCDB4}
+  .thumb{
+    position:relative; height:170px; background:#F1EAE0;
+    background-size:cover; background-position:center;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .thumb .emoji{font-size:64px; line-height:1; transition:opacity .15s}
+  .thumb.has-img .emoji{opacity:0}
+  .body{padding:10px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1}
+  .key{font:600 13px/1 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.02em}
+  .pill{
+    align-self:flex-start; font-size:11px; padding:2px 8px; border-radius:999px;
+    background:var(--gold-soft); color:#7a6415; font-weight:600;
+  }
+  .title{font-size:13px; line-height:1.3; color:var(--text)}
+  .path{margin-top:auto; font-size:10.5px; color:#B3A894; word-break:break-all}
+  .path.has{color:#8FA98F}
+  .empty{padding:40px 20px; color:var(--muted); font-size:14px; grid-column:1/-1}
+  .warn{
+    margin:18px 20px; padding:14px 16px; border-radius:12px;
+    background:#FFF4E5; border:1px solid #F0D5A8; font-size:13.5px;
+  }
+  .orphans{
+    margin:6px 20px 0; padding:14px 16px; border-radius:12px;
+    background:#fff; border:1px solid var(--border); font-size:13px;
+  }
+  .orphans b{display:block; margin-bottom:6px; font-size:13px}
+  .orphans code{font:12.5px ui-monospace,Consolas,monospace; background:#F4EEE4; padding:1px 6px; border-radius:4px; margin-right:6px}
+  code{font:12.5px ui-monospace,Consolas,monospace; background:#F4EEE4; padding:1px 5px; border-radius:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Галерея кадров</h1>
+  <div class="sub">Все сцены и финалы одним списком. Картинки подтягиваются из <code>assets/scenes/manifest.json</code>.</div>
+  <div class="bar">
+    <button class="chip on" data-filter="all">Все</button>
+    <button class="chip" data-filter="noimg">Без картинки</button>
+    <button class="chip" data-filter="arta">Только с картинкой</button>
+    <input type="search" id="q" placeholder="Поиск по ключу, подписи, тексту…">
+  </div>
+  <div class="count" id="count">Загрузка…</div>
+</header>
+
+<main id="grid"></main>
+<div id="orphans"></div>
+
+<script src="js/data.js"></script>
+<script>
+/* ------------------------------------------------------------------
+   РУЧНЫЕ ИСКЛЮЧЕНИЯ
+   Ключ кадра → путь. Всё, что здесь указано, важнее автоподбора по имени файла.
+   ------------------------------------------------------------------ */
+const OVERRIDES = {
+  F1: 'assets/scenes/finale1.webp',
+  F2: 'assets/scenes/finale1.webp',
+  F3: 'assets/scenes/finale1.webp',
+  F4: 'assets/scenes/finale1.webp'
+};
+
+const SAMPLE_VARS = { name: 'Ит', sender: 'Мама', gender: 'm' };
+const DIR = 'assets/scenes/';
+
+function renderTpl(str) {
+  try { return window.tpl ? String(window.tpl(str, SAMPLE_VARS)) : String(str || ''); }
+  catch (e) { return String(str || ''); }
+}
+
+function collect(node, path, depth, out) {
+  if (depth > 5 || !node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    node.forEach(function (v, i) { collect(v, path + '[' + i + ']', depth + 1, out); });
+    return;
+  }
+  if (node.art || (node.title && node.text)) {
+    const segs = path.split('.');
+    out.push({
+      key: segs[segs.length - 1],
+      path: path,
+      item: node
+    });
+    return;
+  }
+  Object.keys(node).forEach(function (k) {
+    collect(node[k], path ? path + '.' + k : k, depth + 1, out);
+  });
+}
+
+let ALL = [];
+let FILES = {};      // ключ (имя без расширения, в нижнем регистре) → полный путь
+let FILE_LIST = [];  // как пришло из manifest.json
+
+function loadManifest() {
+  return fetch(DIR + 'manifest.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (list) {
+      FILE_LIST = Array.isArray(list) ? list : [];
+      FILES = {};
+      FILE_LIST.forEach(function (name) {
+        const base = name.replace(/\.[^.]+$/, '').toLowerCase();
+        if (!FILES[base]) FILES[base] = DIR + name;
+      });
+      return true;
+    })
+    .catch(function () { return false; });
+}
+
+function imageFor(key) {
+  if (OVERRIDES[key]) return OVERRIDES[key];
+  const k = String(key).toLowerCase();
+  if (FILES[k]) return FILES[k];
+  if (FILES['finale' + k.replace(/^f/, '')]) return FILES['finale' + k.replace(/^f/, '')];
+  return '';
+}
+
+function build(ok) {
+  const grid = document.getElementById('grid');
+  if (typeof QUEST === 'undefined') {
+    grid.innerHTML = '<div class="warn">Файл <code>js/data.js</code> не загрузился или не содержит <code>QUEST</code>. ' +
+      'Проверьте, что галерея лежит в корне проекта и открыта через <code>http://localhost:8000/gallery.html</code>.</div>';
+    document.getElementById('count').textContent = '';
+    return;
+  }
+  ALL = [];
+  collect(QUEST, 'QUEST', 0, ALL);
+
+  if (!ok) {
+    grid.innerHTML = '<div class="warn">Не удалось прочитать <code>assets/scenes/manifest.json</code>. ' +
+      'Картинки подтянутся только вручную заданные. Проверьте, что файл создан и открыт через localhost, а не как <code>file://</code>.</div>';
+  }
+
+  paint();
+  showOrphans();
+}
+
+function showOrphans() {
+  const box = document.getElementById('orphans');
+  const used = {};
+  ALL.forEach(function (c) {
+    const p = imageFor(c.key);
+    if (p) used[p.replace(DIR, '')] = true;
+  });
+  const loose = FILE_LIST.filter(function (n) { return !used[n]; });
+  if (!loose.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="orphans"><b>Файлы, не привязанные ни к одному кадру:</b>' +
+    loose.map(function (n) { return '<code>' + n + '</code>'; }).join('') + '</div>';
+}
+
+function paint() {
+  const grid = document.getElementById('grid');
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const mode = document.querySelector('.chip.on').dataset.filter;
+
+  const list = ALL.filter(function (c) {
+    const has = !!imageFor(c.key);
+    if (mode === 'noimg' && has) return false;
+    if (mode === 'arta' && !has) return false;
+    if (!q) return true;
+    const it = c.item;
+    const hay = [c.key, c.path, it.pill, it.title, it.text, it.theme, it.slot]
+      .filter(Boolean).join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+
+  grid.innerHTML = '';
+  if (!list.length) grid.innerHTML = '<div class="empty">Ничего не подходит под фильтр.</div>';
+
+  list.forEach(function (c) {
+    const it = c.item;
+    const img = imageFor(c.key);
+
+    const card = document.createElement('div');
+    card.className = 'card' + (img ? '' : ' missing');
+
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    const em = document.createElement('div');
+    em.className = 'emoji';
+    em.textContent = it.art || '·';
+    thumb.appendChild(em);
+    card.appendChild(thumb);
+
+    if (img) {
+      const probe = new Image();
+      probe.onload = function () {
+        thumb.style.backgroundImage = 'url("' + img + '")';
+        thumb.classList.add('has-img');
+      };
+      probe.src = img;
+    }
+
+    const body = document.createElement('div');
+    body.className = 'body';
+
+    const key = document.createElement('div');
+    key.className = 'key';
+    key.textContent = c.key;
+    body.appendChild(key);
+
+    if (it.pill) {
+      const pill = document.createElement('div');
+      pill.className = 'pill';
+      pill.textContent = it.pill;
+      body.appendChild(pill);
+    }
+
+    const titleText = it.title || '';
+    if (titleText) {
+      const t = document.createElement('div');
+      t.className = 'title';
+      t.textContent = renderTpl(titleText);
+      body.appendChild(t);
+    }
+
+    const path = document.createElement('div');
+    path.className = 'path' + (img ? ' has' : '');
+    path.textContent = img || (c.path + '  •  эмодзи, картинки нет');
+    body.appendChild(path);
+
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+
+  const withImg = ALL.filter(function (c) { return !!imageFor(c.key); }).length;
+  const cnt = document.getElementById('count');
+  cnt.innerHTML = 'Показано ' + list.length + ' из ' + ALL.length + ' кадров &nbsp;·&nbsp; ' +
+    '<b>' + withImg + ' с картинкой</b> &nbsp;·&nbsp; <i>' + (ALL.length - withImg) + ' без</i>';
+}
+
+document.querySelectorAll('.chip').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    paint();
+  });
+});
+document.getElementById('q').addEventListener('input', paint);
+
+loadManifest().then(function (ok) { build(ok); });
+</script>
+</body>
+</html>

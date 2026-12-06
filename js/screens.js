@@ -936,6 +936,11 @@
 
       const fid = res.finale || 'F2';
       const f = QUEST.finales[fid];
+      var treePick = '';
+      (res.path || []).forEach(function (p) {
+        if ((p.choice === 'GIFT_TREE' || p.choice === 'c3') && p.option) treePick = p.option;
+      });
+      const bgImg = treePick ? ('tree_' + treePick) : (f.img || 'finale1');
       SG.finalesOpened(fid);
 
       const idx = Object.keys(QUEST.finales).indexOf(fid) + 1;
@@ -946,7 +951,7 @@
 
       finaleRoot.innerHTML =
         '<div class="finale">' +
-          '<div class="finale__art">' + f.art + '</div>' +
+          '<div class="finale__art" style="background-image:url(\'assets/scenes/' + bgImg + '.webp\')!important">' + f.art + '</div>' +
           '<span class="badge">Финал ' + idx + ' из ' + total + '</span>' +
           '<h1>' + esc(tpl(f.title, vars)) + '</h1>' +
           '<p class="finale__lead">' + tpl(f.text, vars) + '</p>' +

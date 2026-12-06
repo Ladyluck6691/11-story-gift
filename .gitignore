@@ -1,26 +1,20 @@
-# зависимости тестов (jsdom ставится через --no-save, но папку не коммитим)
-node_modules/
-package-lock.json
-
-# сборка — генерируется build_standalone.py
-storygift.html
-
-# локальные снапшоты
+﻿_trash_*/
+_broken_*/
 _archive/
-
-# мусор ОС и редакторов
-.DS_Store
-Thumbs.db
-desktop.ini
-.idea/
-.vscode/
-*.log
-
-# secrets
-.env
-.env.*
-!.env.example
-*.pem
-
+*_old/
 *.bak
-~$*
+*.bak.*
+*.bak[0-9]*
+*.bak-*
+*.backup*
+*.before-*
+*.patchbak
+*.patch2bak
+head_data.js
+_check*.py
+_fix*.py
+*.ps1
+__pycache__/
+node_modules/
+assets/scenes/**/*.jpg
+.storygift.bak.html
