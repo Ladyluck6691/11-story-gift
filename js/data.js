@@ -161,7 +161,14 @@ const QUEST = {
         { t: 0, text: 'Ты остал[ся|ась] на крыльце — и дверь распахнулась сама.' },
         { t: 4, text: 'В сенях пахнет мандаринами и хвоей.' }
       ],
-      next: 'merge1'
+      next: 'hall'
+    },
+    hall: { img: 'hall', art: '\uD83C\uDF81', slot: 'home', palette: 'castle', pill: '\u041C\u0435\u0448\u043E\u043A', duration: 8,
+      subs: [
+        { t: 0, text: '\u0412 \u0441\u0435\u043D\u044F\u0445 \u0442\u0435\u043F\u043B\u043E, \u0438 \u0414\u0435\u0434 \u041C\u043E\u0440\u043E\u0437 \u0443\u0436\u0435 \u0440\u0430\u0437\u0432\u044F\u0437\u044B\u0432\u0430\u0435\u0442 \u043C\u0435\u0448\u043E\u043A.' },
+        { t: 4, text: '\u00AB\u041D\u0443 \u0447\u0442\u043E, {name}, \u0432\u044B\u0431\u0438\u0440\u0430\u0439, \u0447\u0435\u043C \u0451\u043B\u043A\u0443 \u043D\u0430\u0440\u044F\u0436\u0430\u0442\u044C. \u0422\u043E\u043B\u044C\u043A\u043E \u043E\u0434\u0438\u043D \u043F\u043E\u0434\u0430\u0440\u043E\u043A.\u00BB' }
+      ],
+      next: 'c3'
     },
 
     merge1: { img: 'merge1',
@@ -212,7 +219,7 @@ const QUEST = {
         { t: 0, text: 'Впереди — терем, и в окнах уже горит свет.' },
         { t: 4, text: '«Осталось выбрать подарок, {name}. Только один.»' }
       ],
-      next: 'c3'
+      next: 'b1b'
     },
 
     b3a: { img: 'b3a',
@@ -220,7 +227,14 @@ const QUEST = {
       subs: [{ t: 0, text: 'Ты выбрал[|а] звезду — она тёплая, как ладонь.' }],
       next: 'merge3'
     },
-    merge3: { img: 'merge3', palette: 'gold', pill: '\u041f\u043e\u0434\u0430\u0440\u043e\u043a', duration: 7, subs: [{ t: 0, text: '{name}, \u0442\u0440\u043e\u0439\u043a\u0430 \u0443\u0436\u0435 \u0436\u0434\u0451\u0442. {likeLine}' }], next: 'GIFT_TREE' },
+    merge3: { img: 'merge3', palette: 'gold', pill: '\u041f\u043e\u0434\u0430\u0440\u043e\u043a', duration: 7, subs: [{ t: 0, text: '{name}, \u0442\u0440\u043e\u0439\u043a\u0430 \u0443\u0436\u0435 \u0436\u0434\u0451\u0442. {likeLine}' }], next: 'ride' },
+    ride: { img: 'ride', art: '\uD83D\uDEF7', palette: 'aurora', pill: '\u0422\u0440\u043E\u0439\u043A\u0430', duration: 9,
+      subs: [
+        { t: 0, text: '\u0422\u0440\u043E\u0439\u043A\u0430 \u0431\u0435\u043B\u044B\u0445 \u043B\u043E\u0448\u0430\u0434\u0435\u0439 \u043D\u0435\u0441\u0451\u0442 \u0441\u0430\u043D\u0438 \u0441\u043A\u0432\u043E\u0437\u044C \u043D\u043E\u0447\u043D\u043E\u0439 \u043B\u0435\u0441.' },
+        { t: 4, text: '\u041A\u043E\u043B\u043E\u043A\u043E\u043B\u044C\u0447\u0438\u043A\u0438 \u0437\u0432\u0435\u043D\u044F\u0442, \u0438 \u0432\u043F\u0435\u0440\u0435\u0434\u0438 \u0443\u0436\u0435 \u0432\u0438\u0434\u043D\u0430 \u043F\u043E\u043B\u044F\u043D\u0430 \u0441 \u0451\u043B\u043A\u043E\u0439.' }
+      ],
+      next: 'FINALE'
+    },
     tree_star: { img: 'tree_star', palette: 'gold', pill: '\u0401\u043b\u043a\u0430', duration: 7,
       subs: [{ t: 0, text: '\u0417\u0432\u0435\u0437\u0434\u0430 \u0432\u0441\u043f\u044b\u0445\u043d\u0443\u043b\u0430 \u2014 \u0438 \u0451\u043b\u043a\u0430 \u0437\u0430\u0441\u0438\u044f\u043b\u0430.' }],
       next: 'FINALE' },
