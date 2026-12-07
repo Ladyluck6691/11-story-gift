@@ -189,6 +189,21 @@
          у которых она не ломает сюжет (лес / дом / терем). */
       const theme = opts.theme || null;
       if (theme && theme.about) vars.about = theme.about;
+
+  /* Интересы -> likeLine / likeWish */
+  (function () {
+    var list = window.TRAITS || [];
+    var about = (SG.state.traits || []).map(function (id) {
+      var t = list.filter(function (x) { return x.id === id; })[0];
+      return t && t.about;
+    }).filter(Boolean);
+    vars.likeLine = about.length
+      ? 'А про ' + about.join(' и ') + ' Дед Мороз помнит.'
+      : 'А подарок уже в мешке.';
+    vars.likeWish = about.length
+      ? 'И про ' + about.join(' и ') + ' Дед Мороз не забыл.'
+      : '';
+  })();
       if (!vars.gender && SG.state.gender) vars.gender = SG.state.gender;
       const onFinish = opts.onFinish || function () {};
       const timeout = opts.choiceTimeout || story.choiceTimeout || 8;

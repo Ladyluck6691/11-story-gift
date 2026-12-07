@@ -66,6 +66,7 @@
     opts = opts || {};
     const name = cap(opts.name || 'друг');
     const vars = { name: name, sender: opts.sender || '', gender: SG.state.gender };
+    if (opts.vars) { vars.likeLine = opts.vars.likeLine; vars.likeWish = opts.vars.likeWish; vars.about = opts.vars.about; }
     /* Сначала подстановка, потом экранирование: иначе имя из {name}
        попадает в разметку неэкранированным. */
     const body = esc(tpl(SG.greeting.current(), vars));
@@ -955,7 +956,7 @@
           '<span class="badge">Финал ' + idx + ' из ' + total + '</span>' +
           '<h1>' + esc(tpl(f.title, vars)) + '</h1>' +
           '<p class="finale__lead">' + tpl(f.text, vars) + '</p>' +
-          greetCard({ name: vars.name, sender: vars.sender, finaleId: fid, cls: 'is-finale' }) +
+          greetCard({ name: vars.name, sender: vars.sender, finaleId: fid, vars: vars, cls: 'is-finale' }) +
           '<div class="pips">' + pips + '</div>' +
           '<button class="btn" type="button" data-again>Пройти другой путь</button>' +
           '<div class="spacer"></div>' +
