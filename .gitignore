@@ -1,20 +1,4 @@
-﻿_trash_*/
-_broken_*/
-_archive/
-*_old/
-*.bak
-*.bak.*
-*.bak[0-9]*
-*.bak-*
-*.backup*
-*.before-*
-*.patchbak
-*.patch2bak
-head_data.js
-_check*.py
-_fix*.py
-*.ps1
+# ????????? ????? ?? ??????
+_trash_*/
 __pycache__/
-node_modules/
-assets/scenes/**/*.jpg
-.storygift.bak.html
+*.zip

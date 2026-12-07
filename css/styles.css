@@ -460,7 +460,12 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 /* РћС‚РєСЂС‹С‚РёРµ РїРѕРґР°СЂРєР° */
 .gift-open { position: relative; text-align: center; padding: 56px 8px 24px; overflow: hidden; }
 .gift-open .snow { position: absolute; inset: 0; pointer-events: none; opacity: .5; }
-.gift-open__art { font-size: 92px; line-height: 1; margin-bottom: 12px; animation: float 4s ease-in-out infinite; }
+.gift-open__art {
+  width: 176px; height: 176px; margin: 0 auto 18px;
+  border-radius: 18px;
+  background-size: cover; background-position: center;
+  box-shadow: 0 12px 32px rgba(0,0,0,.16);
+  animation: float 4s ease-in-out infinite; }
 .gift-open h1 { margin-bottom: 6px; }
 
 /* ==================================================================
@@ -818,3 +823,16 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 .finale__art{background-image:url(../assets/scenes/finale1.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
 .finale__art{display:block!important;height:auto!important;font-size:0!important;line-height:0!important;max-width:210px;margin:0 auto 16px!important;aspect-ratio:9/16;border-radius:16px!important;background-image:url(../assets/scenes/finale1.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
 .finale__art{display:block!important;width:100%!important;max-width:250px!important;height:auto!important;aspect-ratio:9/16!important;margin:0 auto 14px!important;padding:0!important;font-size:0!important;line-height:0!important;border-radius:18px!important;overflow:hidden!important;background-color:transparent!important;background-image:url(../assets/scenes/finale1.webp)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;animation:none!important}
+
+
+/* greet photo: keep proportions */
+.greet-card__frame img{
+  display:block!important;
+  width:auto!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:70vh!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  margin:0 auto!important;
+}

@@ -117,7 +117,7 @@
           '<li><b>Ребёнок выбирает</b><span>В трёх местах сказка останавливается и ждёт решения.</span></li>' +
           '<li><b>Вы получаете ссылку</b><span>Отправьте её в мессенджер — работает в любом браузере.</span></li>' +
         '</ol>' +
-        '<p class="muted">3–5 минут · 3 выбора · 4 финала · без подписки</p>' +
+        '<p class="muted">3–5 минут · 3 выбора · 3 финала · без подписки</p>' +
         '<button class="btn gold" data-close>Понятно</button>' +
       '</div>';
 
@@ -139,7 +139,7 @@
           '<ul class="facts">' +
             '<li><b>30 сек</b><span>попробовать</span></li>' +
             '<li><b>3 мин</b><span>вся сказка</span></li>' +
-            '<li><b>4</b><span>финала</span></li>' +
+            '<li><b>3</b><span>финала</span></li>' +
           '</ul>' +
         '</div>' +
 
@@ -260,70 +260,34 @@
 
   /* ================= S4. Детали ================= */
   SG.screens.details = function () {
-    const traits = window.TRAITS || [];
     const el = SG.h(
       '<section>' +
         topbar(stepLabel(2)).outerHTML +
-        '<h1>Что любит ' + (cap(SG.state.name) || 'ребёнок') + '?</h1>' +
-        '<p class="muted">Можно выбрать до двух — Дед Мороз упомянет их в сказке.</p>' +
-        '<div class="chips" id="chips">' +
-          traits.map(function (t) {
-            const on = SG.state.traits.indexOf(t.id) !== -1 ? ' active' : '';
-            return '<button class="chip' + on + '" type="button" data-trait="' + t.id + '">' +
-              '<span class="chip__ico">' + (t.icon || '') + '</span>' + t.label + '</button>';
-          }).join('') +
-        '</div>' +
+'<h1>От кого поздравление?</h1>' +
+'<p class="muted">Мама, папа, бабушка, дедушка — как подписать подарок.</p>' +
         '<div class="spacer"></div>' +
         '<label class="field">' +
-          '<span>От кого поздравление (необязательно)</span>' +
-          '<input id="sender" type="text" placeholder="Мама и папа" maxlength="24" ' +
+'<span>Подпись под подарком</span>' +
+'<input id="sender" type="text" placeholder="Мама и папа" maxlength="24" ' +
             'autocomplete="off" value="' + esc(SG.state.sender) + '">' +
         '</label>' +
-        '<button class="btn" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
-        '<div class="spacer"></div>' +
-        '<button class="btn secondary" type="button" data-skip>Пропустить интересы</button>' +
+'<button class="btn" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
       '</section>'
     );
 
-    const chips = el.querySelectorAll('[data-trait]');
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        const t = chip.dataset.trait;
-        const i = SG.state.traits.indexOf(t);
-        if (i === -1) {
-          if (SG.state.traits.length >= 2) {
-            SG.toast('Можно выбрать не больше двух');
-            return;
-          }
-          SG.state.traits.push(t);
-          chip.classList.add('active');
-        } else {
-          SG.state.traits.splice(i, 1);
-          chip.classList.remove('active');
-        }
-      });
-    });
-
     const senderInput = el.querySelector('#sender');
-    /* Пишем в состояние сразу, а не только по кнопке: иначе «Пропустить»
-       или уход назад по стрелке съедали уже введённое «от кого». */
     senderInput.addEventListener('input', function () {
       SG.state.sender = senderInput.value.trim();
     });
 
     function next() {
       SG.state.sender = senderInput.value.trim();
+      SG.state.traits = [];
       if (saveAndReturn()) return;
       SG.app.go('photo');
     }
 
     el.querySelector('[data-next]').addEventListener('click', next);
-    el.querySelector('[data-skip]').addEventListener('click', function () {
-      SG.state.traits = [];
-      SG.state.sender = senderInput.value.trim();
-      if (saveAndReturn()) return;
-      SG.app.go('photo');
-    });
 
     return { el: el, back: true };
   };
@@ -744,7 +708,6 @@
           (SG.state.gender ? (SG.state.gender === 'f' ? ' · девочка' : ' · мальчик') : ''), go: 'name' },
       { label: 'От кого', value: SG.state.sender || 'Не указано', go: 'details' },
       { label: 'Поздравление', value: SG.state.greetingCustom ? 'Свои слова' : 'Готовый текст — ' + SG.greeting.toneLabel().toLowerCase(), go: 'greeting' },
-      { label: 'Интересы', value: SG.state.traits.length ? SG.traitLabels().join(', ') : 'Не выбрано', go: 'details' },
       { label: 'Фото', value: SG.state.photo ? 'Добавлено' : 'Без фото', go: 'photo' }
     ];
 
@@ -876,10 +839,10 @@
     const el = SG.h(
       '<section class="gift-open">' +
         '<div class="snow">' + makeSnow(20) + '</div>' +
-        '<div class="gift-open__art">🎁</div>' +
+        '<div class="gift-open__art" style="background-image:url(assets/scenes/cover.jpg)"></div>' +
         '<h1>' + esc(cap(SG.state.name) || 'Друг') + ', тебе подарок</h1>' +
         (sender ? '<p class="muted">' + sender + '</p>' : '') +
-        '<p class="muted small">3 минуты · 3 выбора · 4 финала</p>' +
+        '<p class="muted small">около 3 мин · 3 выбора · 3 финала</p>' +
         '<div class="spacer"></div>' +
         '<button class="btn gold" type="button" data-open>Открыть</button>' +
       '</section>'

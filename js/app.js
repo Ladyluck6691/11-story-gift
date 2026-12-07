@@ -217,9 +217,7 @@
             '<div class="stage__art">✨</div>' +
             '<div class="stage__snow"></div>' +
             '<div class="stage__vignette"></div>' +
-            '<div class="name-card" hidden><small>Это тебе</small><strong></strong></div>' +
             '<div class="hud">' +
-              '<div class="hud__pill">Пролог</div>' +
               '<button class="hud__btn" type="button" data-act="pause">❚❚</button>' +
             '</div>' +
             '<div class="progress"><i></i></div>' +
@@ -238,9 +236,7 @@
       const player = $('.player');
       const artEl = $('.stage__art');
       const subEl = $('.subtitle');
-      const pillEl = $('.hud__pill');
       const barEl = $('.progress i');
-      const nameCard = $('.name-card');
       const choicesEl = $('.choices');
       const promptEl = $('.choices__prompt');
       const listEl = $('.choices__list');
@@ -275,11 +271,8 @@
           artEl.style.backgroundImage = '';
           artEl.classList.remove('has-photo');
         }
-        pillEl.textContent = s.pill || '';
         subEl.textContent = '';
         barEl.style.width = '0%';
-        nameCard.querySelector('strong').textContent = vars.name || '';
-        nameCard.hidden = !s.nameCard;
       }
 
       function updateSubs() {
@@ -289,8 +282,6 @@
           if (elapsed >= scene.subs[i].t) txt = scene.subs[i].text;
         }
         subEl.textContent = tpl(txt, vars);
-        // Свиток с именем держим только первые 6 секунд
-        if (scene.nameCard) nameCard.hidden = elapsed > 6;
       }
 
       /* ---- Точка выбора ---- */

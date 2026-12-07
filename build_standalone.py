@@ -8,6 +8,7 @@ platform.js уходит в браузерный режим).
 
 Запуск:  python3 build_standalone.py
 """
+import base64
 import pathlib
 
 ROOT = pathlib.Path(__file__).parent
@@ -37,6 +38,18 @@ BODY = """</head>
 """
 
 
+def _inline_assets(text):
+    for f in sorted((ROOT / 'assets').rglob('*')):
+        if not f.is_file() or f.stat().st_size > 1500000:
+            continue
+        rel = f.relative_to(ROOT).as_posix()
+        if rel not in text:
+            continue
+        e = f.suffix.lower()
+        m = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml'}.get(e, 'application/octet-stream')
+        text = text.replace(rel, 'data:' + m + ';base64,' + base64.b64encode(f.read_bytes()).decode())
+    return text
+
 def build() -> str:
     css = (ROOT / "css" / "styles.css").read_text(encoding="utf-8").rstrip("\n")
     parts = [HEAD, "<style>\n", css, "\n\n</style>\n", BODY]
@@ -44,7 +57,7 @@ def build() -> str:
         js = (ROOT / "js" / name).read_text(encoding="utf-8").rstrip("\n")
         parts += ["<script>\n", js, "\n\n</script>\n"]
     parts.append("</body>\n</html>\n")
-    return "".join(parts)
+    return _inline_assets("".join(parts))
 
 
 if __name__ == "__main__":
