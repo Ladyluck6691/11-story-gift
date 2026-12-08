@@ -340,7 +340,7 @@
           const f = story.finales[fid];
           currentFinale = fid;
           setScene({
-            art: f.art, palette: 'gold', pill: 'Финал',
+            art: f.art, img: 'finale', palette: 'gold', pill: 'Финал',
             duration: 7, nameCard: true,
             subs: [{ t: 0, text: f.text }],
             kind: 'finale'

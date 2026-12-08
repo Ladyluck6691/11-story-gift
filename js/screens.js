@@ -904,7 +904,7 @@
       (res.path || []).forEach(function (p) {
         if ((p.choice === 'GIFT_TREE' || p.choice === 'c3') && p.option) treePick = p.option;
       });
-      const bgImg = treePick ? ('tree_' + treePick) : (f.img || 'finale1');
+      const bgImg = treePick ? ('tree_' + treePick) : 'finale';
       SG.finalesOpened(fid);
 
       const idx = Object.keys(QUEST.finales).indexOf(fid) + 1;
@@ -915,7 +915,7 @@
 
       finaleRoot.innerHTML =
         '<div class="finale">' +
-          '<div class="finale__art" style="background-image:url(\'assets/scenes/' + bgImg + '.webp\')!important">' + f.art + '</div>' +
+          '<div class="finale__art" style="background-image:url(\'assets/scenes/' + bgImg + '.webp\')!important"></div>' +
           '<span class="badge">Финал ' + idx + ' из ' + total + '</span>' +
           '<h1>' + esc(tpl(f.title, vars)) + '</h1>' +
           '<p class="finale__lead">' + tpl(f.text, vars) + '</p>' +
@@ -976,7 +976,7 @@
             const f = QUEST.finales[k];
             const isOpen = SG.state.opened.indexOf(k) !== -1;
             return '<div class="finale-card ' + (isOpen ? 'is-open' : '') + '">' +
-              '<span class="finale-card__art">' + (isOpen ? f.art : '🔒') + '</span>' +
+              '<span class="finale-card__art">' + (isOpen ? '<img class="fin-img" src="assets/scenes/finale.webp" alt="">' : '🔒') + '</span>' +
               '<b>' + (isOpen ? esc(tpl(f.title, vars)) : 'Не открыт') + '</b>' +
             '</div>';
           }).join('') +

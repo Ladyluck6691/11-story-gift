@@ -836,3 +836,5 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   object-position:center!important;
   margin:0 auto!important;
 }
+
+.finale-card__art img{display:block;width:84px;height:112px;object-fit:cover;border-radius:10px}
