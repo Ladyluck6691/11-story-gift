@@ -680,10 +680,6 @@
             '</ul>' +
           '</div>' +
         '</div>' +
-        '<div class="card note">' +
-          '<b>Гарантия</b>' +
-          '<p class="muted small">Если сказка не понравится — переделаем сюжет бесплатно.</p>' +
-        '</div>' +
         '<button class="btn" type="button" data-next>Продолжить — ' + t.price + ' ₽</button>' +
         '<div class="spacer"></div>' +
         '<button class="btn secondary" type="button" data-preview>' + previewLabel + '</button>' +
