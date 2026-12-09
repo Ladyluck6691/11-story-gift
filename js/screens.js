@@ -629,7 +629,7 @@
           '<div class="phone__notch"></div>' +
           '<div class="phone__screen" id="phone-stage"></div>' +
         '</div>' +
-        greetCard({ name: SG.state.name || 'друг', sender: SG.state.sender || '', cls: 'is-compact' }) +
+        greetCard({ name: SG.state.name || 'друг', sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
         '<button class="btn" type="button" data-next>Дальше</button>' +
       '</section>'
     );
@@ -794,7 +794,7 @@
           '<h1>' + esc(cap(SG.state.name || 'друг')) + ', подарок готов</h1>' +
           '<p>Ссылка работает в любом браузере — Telegram не обязателен.</p>' +
         '</div>' +
-        greetCard({ name: SG.state.name || 'друг', sender: SG.state.sender || '', cls: 'is-compact' }) +
+        greetCard({ name: SG.state.name || 'друг', sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
         '<div class="link-box" id="link-box">' + link + '</div>' +
         '<div class="spacer"></div>' +
         '<button class="btn" type="button" data-share>Поделиться</button>' +
@@ -871,7 +871,7 @@
 
     const vars = {
       name: SG.state.name || 'друг',
-      sender: SG.state.sender || ''
+      sender: SG.state.sender || '', gender: SG.state.gender || ''
     };
 
     /* Выход из подарка: если сказка куплена — на экран ссылки, иначе на витрину. */

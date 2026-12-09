@@ -139,7 +139,7 @@
           '<ul class="facts">' +
             '<li><b>30 сек</b><span>попробовать</span></li>' +
             '<li><b>3 мин</b><span>вся сказка</span></li>' +
-            '<li><b>4</b><span>финала</span></li>' +
+            '<li><b>3</b><span>финала</span></li>' +
           '</ul>' +
         '</div>' +
 
@@ -260,70 +260,34 @@
 
   /* ================= S4. Детали ================= */
   SG.screens.details = function () {
-    const traits = window.TRAITS || [];
     const el = SG.h(
       '<section>' +
         topbar(stepLabel(2)).outerHTML +
-        '<h1>Что любит ' + (cap(SG.state.name) || 'ребёнок') + '?</h1>' +
-        '<p class="muted">Можно выбрать до двух — Дед Мороз упомянет их в сказке.</p>' +
-        '<div class="chips" id="chips">' +
-          traits.map(function (t) {
-            const on = SG.state.traits.indexOf(t.id) !== -1 ? ' active' : '';
-            return '<button class="chip' + on + '" type="button" data-trait="' + t.id + '">' +
-              '<span class="chip__ico">' + (t.icon || '') + '</span>' + t.label + '</button>';
-          }).join('') +
-        '</div>' +
+'<h1>От кого поздравление?</h1>' +
+'<p class="muted">Мама, папа, бабушка, дедушка — как подписать подарок.</p>' +
         '<div class="spacer"></div>' +
         '<label class="field">' +
-          '<span>От кого поздравление (необязательно)</span>' +
-          '<input id="sender" type="text" placeholder="Мама и папа" maxlength="24" ' +
+'<span>Подпись под подарком</span>' +
+'<input id="sender" type="text" placeholder="Мама и папа" maxlength="24" ' +
             'autocomplete="off" value="' + esc(SG.state.sender) + '">' +
         '</label>' +
-        '<button class="btn" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
-        '<div class="spacer"></div>' +
-        '<button class="btn secondary" type="button" data-skip>Пропустить интересы</button>' +
+'<button class="btn" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
       '</section>'
     );
 
-    const chips = el.querySelectorAll('[data-trait]');
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        const t = chip.dataset.trait;
-        const i = SG.state.traits.indexOf(t);
-        if (i === -1) {
-          if (SG.state.traits.length >= 2) {
-            SG.toast('Можно выбрать не больше двух');
-            return;
-          }
-          SG.state.traits.push(t);
-          chip.classList.add('active');
-        } else {
-          SG.state.traits.splice(i, 1);
-          chip.classList.remove('active');
-        }
-      });
-    });
-
     const senderInput = el.querySelector('#sender');
-    /* Пишем в состояние сразу, а не только по кнопке: иначе «Пропустить»
-       или уход назад по стрелке съедали уже введённое «от кого». */
     senderInput.addEventListener('input', function () {
       SG.state.sender = senderInput.value.trim();
     });
 
     function next() {
       SG.state.sender = senderInput.value.trim();
+      SG.state.traits = [];
       if (saveAndReturn()) return;
       SG.app.go('photo');
     }
 
     el.querySelector('[data-next]').addEventListener('click', next);
-    el.querySelector('[data-skip]').addEventListener('click', function () {
-      SG.state.traits = [];
-      SG.state.sender = senderInput.value.trim();
-      if (saveAndReturn()) return;
-      SG.app.go('photo');
-    });
 
     return { el: el, back: true };
   };
@@ -744,7 +708,6 @@
           (SG.state.gender ? (SG.state.gender === 'f' ? ' · девочка' : ' · мальчик') : ''), go: 'name' },
       { label: 'От кого', value: SG.state.sender || 'Не указано', go: 'details' },
       { label: 'Поздравление', value: SG.state.greetingCustom ? 'Свои слова' : 'Готовый текст — ' + SG.greeting.toneLabel().toLowerCase(), go: 'greeting' },
-      { label: 'Интересы', value: SG.state.traits.length ? SG.traitLabels().join(', ') : 'Не выбрано', go: 'details' },
       { label: 'Фото', value: SG.state.photo ? 'Добавлено' : 'Без фото', go: 'photo' }
     ];
 
@@ -941,7 +904,7 @@
       (res.path || []).forEach(function (p) {
         if ((p.choice === 'GIFT_TREE' || p.choice === 'c3') && p.option) treePick = p.option;
       });
-      const bgImg = treePick ? ('tree_' + treePick) : (f.img || 'finale1');
+      const bgImg = treePick ? ('tree_' + treePick) : 'finale';
       SG.finalesOpened(fid);
 
       const idx = Object.keys(QUEST.finales).indexOf(fid) + 1;
@@ -952,7 +915,7 @@
 
       finaleRoot.innerHTML =
         '<div class="finale">' +
-          '<div class="finale__art" style="background-image:url(\'assets/scenes/' + bgImg + '.webp\')!important">' + f.art + '</div>' +
+          '<div class="finale__art" style="background-image:url(\'assets/scenes/' + bgImg + '.webp\')!important"></div>' +
           '<span class="badge">Финал ' + idx + ' из ' + total + '</span>' +
           '<h1>' + esc(tpl(f.title, vars)) + '</h1>' +
           '<p class="finale__lead">' + tpl(f.text, vars) + '</p>' +
@@ -1013,7 +976,7 @@
             const f = QUEST.finales[k];
             const isOpen = SG.state.opened.indexOf(k) !== -1;
             return '<div class="finale-card ' + (isOpen ? 'is-open' : '') + '">' +
-              '<span class="finale-card__art">' + (isOpen ? f.art : '🔒') + '</span>' +
+              '<span class="finale-card__art">' + (isOpen ? '<img class="fin-img" src="assets/scenes/finale.webp" alt="">' : '🔒') + '</span>' +
               '<b>' + (isOpen ? esc(tpl(f.title, vars)) : 'Не открыт') + '</b>' +
             '</div>';
           }).join('') +
