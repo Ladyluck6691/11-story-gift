@@ -444,7 +444,7 @@
           i < 0 ? '' : decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' '));
       });
     } catch (e) {}
-    SG.__gift = !!q.gift;
+    SG.__gift = !!q.gift; if (SG.__gift) { document.body.classList.add("is-gift"); }
     if (q.gift) {
       if (q.name) SG.state.name = q.name;
       if (q.from) SG.state.sender = q.from;

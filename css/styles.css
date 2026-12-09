@@ -838,3 +838,6 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 }
 
 .finale-card__art img{display:block;width:84px;height:112px;object-fit:cover;border-radius:10px}
+body.is-gift [data-share],body.is-gift [data-make],body.is-gift [data-exit]{display:none!important}
+body.is-gift .finale .spacer,body.is-gift .finale-grid ~ .spacer{display:none!important}
+body.is-gift .finale-grid ~ [data-again]{display:none!important}
