@@ -691,7 +691,10 @@
       if (saveAndReturn()) return;
       SG.app.go('summary');
     });
-    el.querySelector('[data-preview]').addEventListener('click', function () { SG.app.go('preview'); });
+    el.querySelector('[data-preview]').addEventListener('click', function () {
+      SG.previewRun = true;
+      SG.app.go('gift');
+    });
 
     return { el: el, back: true };
   };
@@ -849,6 +852,15 @@
       SG.app.go('play');
     });
 
+    if (SG.previewRun) {
+      el.insertAdjacentHTML('afterbegin',
+        '<button class="linkbtn" type="button" data-back style="margin:0 0 12px">\u2190 \u041A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044E</button>');
+      el.querySelector('[data-back]').addEventListener('click', function () {
+        SG.previewRun = false;
+        SG.app.go('tariffs');
+      });
+    }
+
     return { el: el };
   };
 
@@ -874,6 +886,7 @@
     function exitGift() {
       SG.platform.haptic('light');
       if (SG.state.token) { SG.app.go('success'); return; }
+      if (SG.previewRun) { SG.previewRun = false; SG.app.go('tariffs'); return; }
       SG.app.restart('home');
     }
 
@@ -933,8 +946,13 @@
         SG.app.go('collection');
       });
       finaleRoot.querySelector('[data-make]').addEventListener('click', function () {
+        if (SG.previewRun) { SG.previewRun = false; SG.app.go('tariffs'); return; }
         SG.app.restart('home');
       });
+      if (SG.previewRun) {
+        var mk = finaleRoot.querySelector('[data-make]');
+        if (mk) mk.textContent = '\u2190 \u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044E';
+      }
       finaleRoot.querySelector('[data-exit]').addEventListener('click', exitGift);
       finaleRoot.querySelector('[data-share]').addEventListener('click', function () {
         const text = tpl(TEXT.shareText, { name: vars.name });
