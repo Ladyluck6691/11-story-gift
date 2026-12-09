@@ -578,7 +578,7 @@
         end.innerHTML =
           '<div class="card note">' +
             '<b>Настоящая сказка длиннее</b>' +
-            '<p class="muted small">Здесь ты сделал один выбор. В настоящей сказке развилок больше, ' +
+            '<p class="muted small">Здесь было два выбора. В настоящей сказке развилок больше, ' +
               'она идёт дольше и заканчивается своим финалом — тем, который выберет ребёнок.</p>' +
           '</div>' +
           '<button class="btn" type="button" data-continue>Создать полную сказку</button>' +
@@ -602,7 +602,7 @@
       stage.innerHTML = '';
       player = SG.player.create(stage, {
         story: DEMO,
-        vars: { name: SG.state.name || 'друг' },
+        vars: { name: cap(SG.state.name || 'друг') },
         theme: SG.theme(),
         onFinish: showEnd
       });
@@ -629,7 +629,7 @@
           '<div class="phone__notch"></div>' +
           '<div class="phone__screen" id="phone-stage"></div>' +
         '</div>' +
-        greetCard({ name: SG.state.name || 'друг', sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
+        greetCard({ name: cap(SG.state.name || 'друг'), sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
         '<button class="btn" type="button" data-next>Дальше</button>' +
       '</section>'
     );
@@ -641,7 +641,7 @@
       screen.innerHTML = '';
       player = SG.player.create(screen, {
         story: DEMO,
-        vars: { name: SG.state.name || 'друг' },
+        vars: { name: cap(SG.state.name || 'друг') },
         theme: SG.theme(),
         onFinish: startPhone
       });
@@ -790,7 +790,7 @@
           '<h1>' + esc(cap(SG.state.name || 'друг')) + ', подарок готов</h1>' +
           '<p>Ссылка работает в любом браузере — Telegram не обязателен.</p>' +
         '</div>' +
-        greetCard({ name: SG.state.name || 'друг', sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
+        greetCard({ name: cap(SG.state.name || 'друг'), sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
         '<div class="link-box" id="link-box">' + link + '</div>' +
         '<div class="spacer"></div>' +
         '<button class="btn" type="button" data-share>Поделиться</button>' +
@@ -866,7 +866,7 @@
     let player = null;
 
     const vars = {
-      name: SG.state.name || 'друг',
+      name: cap(SG.state.name || 'друг'),
       sender: SG.state.sender || '', gender: SG.state.gender || ''
     };
 

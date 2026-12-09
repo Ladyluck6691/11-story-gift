@@ -317,49 +317,40 @@ const QUEST = {
 /* ------------------------------------------------------------------
    Демо-сцена: бесплатный фрагмент с одной работающей точкой выбора.
    ------------------------------------------------------------------ */
-const DEMO = {
-  id: 'demo',
-  intro: 'd_intro',
-  choiceTimeout: 8,
-  scenes: {
-    d_intro: {
-      art: '🎅', palette: 'aurora', pill: 'Демо', duration: 6, nameCard: true,
-      subs: [
-        { t: 0, text: '«Здравствуй, {name}!» — Дед Мороз поднимает посох.' },
-        { t: 3, text: 'Сейчас ты сам[|а] выберешь, куда пойти.' }
-      ],
-      next: 'd_c1'
-    },
-    d_forest: {
-      art: '🌲', palette: 'forest', pill: 'Демо', duration: 5,
-      subs: [{ t: 0, text: 'Ты шагнул[|а] в лес — и снег под ногами засветился.' }],
-      next: 'd_outro'
-    },
-    d_home: {
-      art: '🏠', palette: 'house', pill: 'Демо', duration: 5,
-      subs: [{ t: 0, text: 'Ты открыл[|а] дверь — и в сени влетел морозный ветер.' }],
-      next: 'd_outro'
-    },
-    d_outro: {
-      art: '🎁', palette: 'gold', pill: 'Демо', duration: 6,
-      subs: [
-        { t: 0, text: 'Вот так работает сказка: ты выбираешь — она меняется.' },
-        { t: 3, text: 'Дальше — целая история и три разных финала.' }
-      ],
-      next: null
-    }
-  },
-  choices: {
-    d_c1: {
-      id: 'd_c1', prompt: 'Куда пойдём?', default: 'home',
-      options: [
-        { id: 'forest', label: 'В лес', icon: '🌲', to: 'd_forest' },
-        { id: 'home', label: 'К дому', icon: '🏠', to: 'd_home' }
-      ]
-    }
-  },
-  finales: {}
-};
+const DEMO = (function () {
+  var cp = function (v) { return JSON.parse(JSON.stringify(v)); };
+  var S = {}, C = {}, k, ch, op;
+  var P = 'Демо';
+  var route = { help: 'd_help', hello: 'd_hello', skip: 'd_skip', star: 'd_star', bell: 'd_bell', ginger: 'd_ginger' };
+  S.d_intro = cp(QUEST.scenes.intro);
+  S.d_intro.duration = 8;
+  S.d_intro.next = 'd_c1';
+  delete S.d_intro.themedSub;
+  S.d_outro = cp(QUEST.scenes.merge3);
+  S.d_outro.duration = 8;
+  S.d_outro.next = null;
+  S.d_help = cp(QUEST.scenes.b2a);
+  S.d_help.next = 'd_c2';
+  S.d_hello = cp(QUEST.scenes.b2c);
+  S.d_hello.next = 'd_c2';
+  S.d_skip = cp(QUEST.scenes.b2b);
+  S.d_skip.next = 'd_c2';
+  S.d_star = cp(QUEST.scenes.b3a);
+  S.d_star.next = 'd_outro';
+  S.d_bell = cp(QUEST.scenes.b3b);
+  S.d_bell.next = 'd_outro';
+  S.d_ginger = cp(QUEST.scenes.b3c);
+  S.d_ginger.next = 'd_outro';
+  C.d_c1 = cp(QUEST.choices.c2);
+  C.d_c1.id = 'd_c1';
+  C.d_c2 = cp(QUEST.choices.c3);
+  C.d_c2.id = 'd_c2';
+  [C.d_c1, C.d_c2].forEach(function (n) {
+    n.options.forEach(function (o) { if (route[o.id]) { o.to = route[o.id]; } });
+  });
+  for (k in S) { if (P) { S[k].pill = P; } }
+  return { id: 'demo', intro: 'd_intro', choiceTimeout: 8, scenes: S, choices: C, finales: {} };
+})();
 
 /* ------------------------------------------------------------------
    Поздравление. Текст пишет тот, кто дарит, — до того, как ребёнок
