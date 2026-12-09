@@ -435,6 +435,23 @@
   /* ---------------- Старт ---------------- */
   function boot() {
     SG.platform.init();
+    var q = {};
+    try {
+      (location.search || '').replace(/^\?/, '').split('&').forEach(function (p) {
+        if (!p) return;
+        var i = p.indexOf('=');
+        q[decodeURIComponent(i < 0 ? p : p.slice(0, i))] =
+          i < 0 ? '' : decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' '));
+      });
+    } catch (e) {}
+    SG.__gift = !!q.gift;
+    if (q.gift) {
+      if (q.name) SG.state.name = q.name;
+      if (q.from) SG.state.sender = q.from;
+      if (q.gender) SG.state.gender = q.gender;
+      SG.app.go('gift');
+      return;
+    }
     SG.app.go('home');
   }
 
