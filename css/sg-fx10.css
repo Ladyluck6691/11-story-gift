@@ -1,12 +1,12 @@
-/* SG FX 9: наезд + проявление + тепло + виньетка + зерно + блик + кинополосы */
+/* SG FX 10: наезд + проявление + дыхание + виньетка + зерно + блик + полосы */
 .stage__art.has-photo {
-  animation: sgKen 8s linear forwards, sgIn 2.6s cubic-bezier(.4,0,.2,1) both, sgWarm 8s linear forwards !important;
+  animation: sgKen 8s linear forwards, sgIn 2.6s cubic-bezier(.4,0,.2,1) both, sgWarm 12s linear forwards !important;
   transform-origin: 50% 50% !important;
   will-change: transform, opacity, filter;
 }
 @keyframes sgKen { from { transform: scale(1.00) translate3d(0, 1%, 0); } to { transform: scale(1.15) translate3d(0, -1%, 0); } }
 @keyframes sgIn { 0% { opacity: .22; } 40% { opacity: .55; } 75% { opacity: .85; } 100% { opacity: 1; } }
-@keyframes sgWarm { from { filter: saturate(.94) brightness(.98); } to { filter: saturate(1.05) brightness(1.03); } }
+@keyframes sgWarm { 0% { filter: saturate(.94) brightness(.965); } 30% { filter: saturate(.98) brightness(1.015); } 60% { filter: saturate(1.02) brightness(.985); } 100% { filter: saturate(1.05) brightness(1.03); } }
 .stage::after {
   content: "";
   position: absolute;
