@@ -23,3 +23,8 @@ assets/incoming/
 *.bak*
 *.broken
 tools/patch*.py
+masha.html
+masha2.html
+mama.html
+gift-masha.html
+patch_gift.js
