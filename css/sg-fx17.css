@@ -1,4 +1,4 @@
-/* SG FX 16: фокус-пул + лик из угла + пыль + холодные тени */
+/* SG FX 17: полный набор + статичный фолбэк для reduced-motion */
 .stage__art.has-photo {
   animation: sgKen 8s linear forwards, sgIn 2.6s cubic-bezier(.4,0,.2,1) both, sgWarm 12s linear forwards !important;
   transform-origin: 50% 50% !important;
@@ -38,3 +38,8 @@
   mix-blend-mode: screen;
 }
 @keyframes sgDust { 0% { opacity: 0; transform: translate3d(0, 6%, 0); } 25% { opacity: .85; } 70% { opacity: .50; } 100% { opacity: .18; transform: translate3d(-1.5%, -9%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .stage__art.has-photo { animation: none !important; transform: none !important; filter: saturate(1.03) brightness(1.01) !important; opacity: 1 !important; }
+  .stage__art.has-photo::before { animation: none !important; opacity: 0 !important; }
+  .stage__art.has-photo::after { animation: none !important; opacity: .35 !important; transform: none !important; }
+}
