@@ -1,3 +1,0 @@
-/* SG FX: кен-бёрнс */
-.stage__art.has-photo { animation: sgKen 8s linear forwards !important; transform-origin: 50% 50% !important; will-change: transform; }
-@keyframes sgKen { from { transform: scale(1.00) translate3d(0, 1%, 0); } to { transform: scale(1.15) translate3d(0, -1%, 0); } }
