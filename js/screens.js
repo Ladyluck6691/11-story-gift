@@ -862,27 +862,15 @@
           '<div class="pips">' + pips + '</div>' +
           '<button class="btn" type="button" data-again>Пройти другой путь</button>' +
           '<div class="spacer"></div>' +
-          '<button class="btn secondary" type="button" data-share>Поделиться</button>' +
-          '<div class="spacer"></div>' +
           '<button class="btn secondary" type="button" data-collection>Все финалы</button>' +
           '<div class="spacer"></div>' +
-          '<button class="btn gold" type="button" data-make>Сделать такое же</button>' +
-          '<div class="spacer"></div>' +
-          '<button class="linkbtn" type="button" data-exit>Выйти из сказки</button>' +
+          '<button class="btn secondary" type="button" data-exit>Выйти из сказки</button>' +
         '</div>';
 
       finaleRoot.querySelector('[data-again]').addEventListener('click', start);
       finaleRoot.querySelector('[data-collection]').addEventListener('click', function () {
         SG.app.go('collection');
       });
-      finaleRoot.querySelector('[data-make]').addEventListener('click', function () {
-        if (SG.previewRun) { SG.previewRun = false; SG.app.go('tariffs'); return; }
-        SG.app.restart('home');
-      });
-      if (SG.previewRun) {
-        var mk = finaleRoot.querySelector('[data-make]');
-        if (mk) mk.textContent = '\u2190 \u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044E';
-      }
       var sgBack = document.createElement('button');
       sgBack.type = 'button';
       sgBack.textContent = '\u2190';
@@ -891,14 +879,6 @@
       sgBack.addEventListener('click', function () { exitGift(); });
       finaleRoot.insertBefore(sgBack, finaleRoot.firstChild);
       finaleRoot.querySelector('[data-exit]').addEventListener('click', exitGift);
-      finaleRoot.querySelector('[data-share]').addEventListener('click', function () {
-        const text = tpl(TEXT.shareText, { name: vars.name });
-        if (navigator.share) {
-          navigator.share({ title: 'Подарок с сюжетом', text: text }).catch(function () {});
-        } else {
-          SG.toast('Ссылка скопирована');
-        }
-      });
     }
 
     start();

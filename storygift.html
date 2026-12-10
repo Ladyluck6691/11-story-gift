@@ -855,6 +855,77 @@ body.is-gift [data-share],body.is-gift [data-make],body.is-gift [data-exit]{disp
 body.is-gift .finale .spacer,body.is-gift .finale-grid ~ .spacer{display:none!important}
 body.is-gift .finale-grid ~ [data-again]{display:none!important}
 
+
+/* ---- StoryGift: тихие кнопки навигации ---- */
+.sg-back {
+  background: none; border: 0; padding: 6px 10px;
+  font-size: 20px; line-height: 1; color: #6b6b6b;
+  opacity: .5; cursor: pointer; transition: opacity .18s;
+}
+.sg-back:hover, .sg-back:active { opacity: .9; }
+
+.sg-next { opacity: .6; transition: opacity .18s; }
+.sg-next:hover, .sg-next:active { opacity: 1; }
+
+
+/* ---- StoryGift: тихий шаг воронки ---- */
+.topbar--step { flex-wrap: wrap; }
+.topbar--step .topbar__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9b9b9b;
+}
+.topbar__progress {
+  flex-basis: 100%;
+  height: 2px;
+  margin-top: 7px;
+  background: rgba(0, 0, 0, .07);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.topbar__progress i {
+  display: block;
+  height: 100%;
+  background: #b08d3f;
+  border-radius: 2px;
+  transition: width .3s ease;
+}
+
+/* стрелка в шапке - видна, но не кричит */
+.topbar .icon-btn { opacity: .5; transition: opacity .18s; }
+.topbar .icon-btn:hover, .topbar .icon-btn:active { opacity: 1; }
+
+
+/* StoryGift: readable player controls */
+.hud .hud__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 50%;
+  background: rgba(18, 18, 22, .42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .28);
+  opacity: 1;
+  cursor: pointer;
+  transition: background .18s, transform .12s;
+}
+.hud .hud__btn:hover,
+.hud .hud__btn:active { background: rgba(30, 30, 36, .66); }
+.hud .hud__btn:active { transform: scale(.94); }
+
 </style>
 </head>
 <body>
@@ -1486,6 +1557,16 @@ if (typeof window !== 'undefined') {
       '</header>'
     );
     el.querySelector('[data-back]').addEventListener('click', function () { SG.app.back(); });
+    var sm = /^\u0428\u0430\u0433 (\d+) \u0438\u0437 (\d+)$/.exec(title);
+    if (sm) {
+      el.classList.add('topbar--step');
+      var pbar = document.createElement('div');
+      pbar.className = 'topbar__progress';
+      var pfill = document.createElement('i');
+      pfill.style.width = Math.round(sm[1] / sm[2] * 100) + '%';
+      pbar.appendChild(pfill);
+      el.appendChild(pbar);
+    }
     return el;
   }
 
@@ -1675,7 +1756,7 @@ if (typeof window !== 'undefined') {
       SG.state.sender = senderInput.value.trim();
       SG.state.traits = [];
       if (saveAndReturn()) return;
-      SG.app.go('photo');
+      SG.app.go('greeting');
     }
 
     el.querySelector('[data-next]').addEventListener('click', next);
@@ -1683,86 +1764,6 @@ if (typeof window !== 'undefined') {
     return { el: el, back: true };
   };
 
-  /* ================= S5. Фото ================= */
-  SG.screens.photo = function () {
-    const el = SG.h(
-      '<section>' +
-        topbar(stepLabel(3)).outerHTML +
-        '<h1>Добавим фото?</h1>' +
-        '<p class="muted">Необязательно. Фото появится в волшебной рамке в финале сказки.</p>' +
-        '<input type="file" id="photo-input" accept="image/*" hidden>' +
-        '<button class="photo-slot" type="button" data-slot>' +
-          '<span id="slot-empty">' +
-            '<span class="photo-slot__icon">📷</span>' +
-            '<b>Добавить фото</b>' +
-          '</span>' +
-          '<img id="slot-img" alt="Фото получателя" hidden>' +
-        '</button>' +
-        '<div class="spacer"></div>' +
-        '<div class="row" id="photo-actions" hidden>' +
-          '<button class="btn secondary" type="button" data-change>Заменить</button>' +
-          '<button class="btn secondary" type="button" data-remove>Удалить</button>' +
-        '</div>' +
-        '<div class="card note">' +
-          '<b>Что будет с фото</b>' +
-          '<p class="muted small">Файл удаляется автоматически через 30 дней или сразу — по кнопке «Удалить». ' +
-          'Мы не публикуем фото и не передаём его третьим лицам.</p>' +
-        '</div>' +
-        '<button class="btn" type="button" data-next>' + (SG.state.photo ? 'Дальше' : 'Дальше без фото') + '</button>' +
-      '</section>'
-    );
-
-    const input = el.querySelector('#photo-input');
-    const img = el.querySelector('#slot-img');
-    const empty = el.querySelector('#slot-empty');
-    const actions = el.querySelector('#photo-actions');
-    const nextBtn = el.querySelector('[data-next]');
-
-    function showPhoto(src) {
-      img.src = src;
-      img.hidden = false;
-      empty.hidden = true;
-      actions.hidden = false;
-      SG.state.photo = true;
-      SG.state.photoSrc = src;
-      nextBtn.textContent = 'Дальше';
-    }
-
-    el.querySelector('[data-slot]').addEventListener('click', function () { input.click(); });
-    el.querySelector('[data-change]').addEventListener('click', function (e) {
-      e.stopPropagation();
-      input.click();
-    });
-    el.querySelector('[data-remove]').addEventListener('click', function (e) {
-      e.stopPropagation();
-      img.hidden = true;
-      img.removeAttribute('src');
-      empty.hidden = false;
-      actions.hidden = true;
-      SG.state.photo = false;
-      SG.state.photoSrc = '';
-      nextBtn.textContent = 'Дальше без фото';
-    });
-
-    input.addEventListener('change', function () {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      if (file.size > 15 * 1024 * 1024) {
-        SG.toast('Файл больше 15 МБ');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (ev) { showPhoto(ev.target.result); };
-      reader.readAsDataURL(file);
-    });
-
-    nextBtn.addEventListener('click', function () {
-      if (saveAndReturn()) return;
-      SG.app.go('greeting');
-    });
-
-    return { el: el, back: true };
-  };
 
   /* ================= S5b. Поздравление =================
      Текст пишется до прохождения сказки, поэтому от пути он не зависит.
@@ -1797,7 +1798,7 @@ if (typeof window !== 'undefined') {
 
     const el = SG.h(
       '<section>' +
-        topbar(stepLabel(4)).outerHTML +
+        topbar(stepLabel(3)).outerHTML +
         '<h1>Пожелание для ' + esc(genName(name)) + '</h1>' +
         '<p class="muted">Это появится в самом конце, когда сказка закончится. Можно оставить готовый текст, можно написать своими словами.</p>' +
         (SG.theme() ? '<p class="muted small">Оформление: ' + SG.theme().art.forest + ' ' + SG.theme().label +
@@ -2059,7 +2060,7 @@ if (typeof window !== 'undefined') {
       : 'Как это увидит ребёнок';
     const el = SG.h(
       '<section>' +
-        topbar('Тариф').outerHTML +
+        topbar(stepLabel(4)).outerHTML +
         '<h1>Что вы получаете</h1>' +
         '<p class="muted">Оплата один раз. Без подписки и скрытых доплат.</p>' +
         '<div class="tariff-list">' +
@@ -2082,7 +2083,10 @@ if (typeof window !== 'undefined') {
       if (saveAndReturn()) return;
       SG.app.go('summary');
     });
-    el.querySelector('[data-preview]').addEventListener('click', function () { SG.app.go('preview'); });
+    el.querySelector('[data-preview]').addEventListener('click', function () {
+      SG.previewRun = true;
+      SG.app.go('gift');
+    });
 
     return { el: el, back: true };
   };
@@ -2240,6 +2244,15 @@ if (typeof window !== 'undefined') {
       SG.app.go('play');
     });
 
+    if (SG.previewRun) {
+      el.insertAdjacentHTML('afterbegin',
+        '<button class="linkbtn" type="button" data-to-tariffs style="margin:0 0 12px">\u2190 \u041A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044E</button>');
+      el.querySelector('[data-to-tariffs]').addEventListener('click', function () {
+        SG.previewRun = false;
+        SG.app.go('tariffs');
+      });
+    }
+
     return { el: el };
   };
 
@@ -2265,6 +2278,7 @@ if (typeof window !== 'undefined') {
     function exitGift() {
       SG.platform.haptic('light');
       if (SG.state.token) { SG.app.go('success'); return; }
+      if (SG.previewRun) { SG.previewRun = false; SG.app.go('tariffs'); return; }
       SG.app.restart('home');
     }
 
@@ -2310,31 +2324,23 @@ if (typeof window !== 'undefined') {
           '<div class="pips">' + pips + '</div>' +
           '<button class="btn" type="button" data-again>Пройти другой путь</button>' +
           '<div class="spacer"></div>' +
-          '<button class="btn secondary" type="button" data-share>Поделиться</button>' +
-          '<div class="spacer"></div>' +
           '<button class="btn secondary" type="button" data-collection>Все финалы</button>' +
           '<div class="spacer"></div>' +
-          '<button class="btn gold" type="button" data-make>Сделать такое же</button>' +
-          '<div class="spacer"></div>' +
-          '<button class="linkbtn" type="button" data-exit>Выйти из сказки</button>' +
+          '<button class="btn secondary" type="button" data-exit>Выйти из сказки</button>' +
         '</div>';
 
       finaleRoot.querySelector('[data-again]').addEventListener('click', start);
       finaleRoot.querySelector('[data-collection]').addEventListener('click', function () {
         SG.app.go('collection');
       });
-      finaleRoot.querySelector('[data-make]').addEventListener('click', function () {
-        SG.app.restart('home');
-      });
+      var sgBack = document.createElement('button');
+      sgBack.type = 'button';
+      sgBack.textContent = '\u2190';
+      sgBack.setAttribute('aria-label', 'Назад');
+      sgBack.className = 'sg-back';
+      sgBack.addEventListener('click', function () { exitGift(); });
+      finaleRoot.insertBefore(sgBack, finaleRoot.firstChild);
       finaleRoot.querySelector('[data-exit]').addEventListener('click', exitGift);
-      finaleRoot.querySelector('[data-share]').addEventListener('click', function () {
-        const text = tpl(TEXT.shareText, { name: vars.name });
-        if (navigator.share) {
-          navigator.share({ title: 'Подарок с сюжетом', text: text }).catch(function () {});
-        } else {
-          SG.toast('Ссылка скопирована');
-        }
-      });
     }
 
     start();
@@ -2501,7 +2507,7 @@ if (typeof window !== 'undefined') {
     node.classList.add('screen');
 
     const appEl = document.getElementById('app');
-    const old = appEl.firstElementChild;
+    const olds = Array.prototype.slice.call(appEl.children);
     appEl.appendChild(node);
 
     /* Стрелка «назад» в шапке: topbar() собирается строкой через outerHTML,
@@ -2510,12 +2516,12 @@ if (typeof window !== 'undefined') {
       b.addEventListener('click', function () { SG.app.back(); });
     });
 
-    if (old) {
-      old.classList.add('leaving');
+    olds.forEach(function (o) {
+      o.classList.add('leaving');
       setTimeout(function () {
-        if (old.parentNode) old.parentNode.removeChild(old);
+        if (o.parentNode) o.parentNode.removeChild(o);
       }, 260);
-    }
+    });
 
     current = inst;
     if (push !== false) stack.push({ id: screenId, params: params || {} });
@@ -2797,8 +2803,17 @@ if (typeof window !== 'undefined') {
         pauseBtn.textContent = paused ? '▶' : '❚❚';
         player.classList.toggle('is-paused', paused);
       });
+      var sgNext = document.createElement('button');
+      sgNext.type = 'button';
+      sgNext.className = pauseBtn.className;
+      sgNext.textContent = '\u203A';
+      sgNext.setAttribute('aria-label', 'Следующая сцена');
+      sgNext.classList.add('sg-next');
+      sgNext.addEventListener('click', function (e) { e.stopPropagation(); advance(); });
+      pauseBtn.parentNode.insertBefore(sgNext, pauseBtn.nextSibling);
 
       return {
+        advance: advance,
         start: function () { enter(nodeId); raf = requestAnimationFrame(tick); },
         destroy: function () { if (raf) cancelAnimationFrame(raf); },
         isPaused: function () { return paused; }
