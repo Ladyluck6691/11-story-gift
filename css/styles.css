@@ -912,3 +912,6 @@ body.is-gift .finale-grid ~ [data-again]{display:none!important}
 .hud .hud__btn:hover,
 .hud .hud__btn:active { background: rgba(30, 30, 36, .66); }
 .hud .hud__btn:active { transform: scale(.94); }
+
+.stage { overflow: hidden; }
+.stage__art.has-photo { transform-origin: 50% 55%; }
