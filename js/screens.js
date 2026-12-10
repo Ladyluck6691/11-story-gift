@@ -854,8 +854,8 @@
 
     if (SG.previewRun) {
       el.insertAdjacentHTML('afterbegin',
-        '<button class="linkbtn" type="button" data-back style="margin:0 0 12px">\u2190 \u041A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044E</button>');
-      el.querySelector('[data-back]').addEventListener('click', function () {
+        '<button class="linkbtn" type="button" data-to-tariffs style="margin:0 0 12px">\u2190 \u041A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044E</button>');
+      el.querySelector('[data-to-tariffs]').addEventListener('click', function () {
         SG.previewRun = false;
         SG.app.go('tariffs');
       });

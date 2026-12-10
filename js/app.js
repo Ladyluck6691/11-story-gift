@@ -111,7 +111,7 @@
     node.classList.add('screen');
 
     const appEl = document.getElementById('app');
-    const old = appEl.firstElementChild;
+    const olds = Array.prototype.slice.call(appEl.children);
     appEl.appendChild(node);
 
     /* Стрелка «назад» в шапке: topbar() собирается строкой через outerHTML,
@@ -120,12 +120,12 @@
       b.addEventListener('click', function () { SG.app.back(); });
     });
 
-    if (old) {
-      old.classList.add('leaving');
+    olds.forEach(function (o) {
+      o.classList.add('leaving');
       setTimeout(function () {
-        if (old.parentNode) old.parentNode.removeChild(old);
+        if (o.parentNode) o.parentNode.removeChild(o);
       }, 260);
-    }
+    });
 
     current = inst;
     if (push !== false) stack.push({ id: screenId, params: params || {} });
