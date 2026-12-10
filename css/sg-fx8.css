@@ -1,4 +1,4 @@
-/* SG FX 7: наезд + проявление + тепло + виньетка + зерно */
+/* SG FX 8: наезд + проявление + тепло + виньетка + зерно + блик */
 .stage__art.has-photo {
   animation: sgKen 8s linear forwards, sgIn 2.6s cubic-bezier(.4,0,.2,1) both, sgWarm 8s linear forwards !important;
   transform-origin: 50% 50% !important;
@@ -16,3 +16,13 @@
   background-size: 160px 160px, 100% 100%;
   background-repeat: repeat, no-repeat;
 }
+.stage__art.has-photo::before {
+  content: "";
+  position: absolute;
+  inset: -20% -50%;
+  pointer-events: none;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,236,205,.09) 50%, rgba(255,255,255,0) 58%);
+  animation: sgGlare 9s ease-in-out 1s both;
+  mix-blend-mode: screen;
+}
+@keyframes sgGlare { from { transform: translate3d(-55%, 0, 0); } to { transform: translate3d(55%, 0, 0); } }
