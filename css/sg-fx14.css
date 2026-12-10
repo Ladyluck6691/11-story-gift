@@ -1,4 +1,4 @@
-/* SG FX 13: фокус-пул с обрезкой по рамке */
+/* SG FX 14: фокус-пул + световой лик из угла */
 .stage__art.has-photo {
   animation: sgKen 8s linear forwards, sgIn 2.6s cubic-bezier(.4,0,.2,1) both, sgWarm 12s linear forwards !important;
   transform-origin: 50% 50% !important;
@@ -13,9 +13,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E"), radial-gradient(ellipse 78% 68% at 50% 45%, rgba(0,0,0,0) 46%, rgba(0,0,0,.16) 76%, rgba(0,0,0,.40) 100%), linear-gradient(180deg, rgba(0,0,0,.30) 0%, rgba(0,0,0,0) 17%, rgba(0,0,0,0) 80%, rgba(0,0,0,.38) 100%);
-  background-size: 160px 160px, 100% 100%, 100% 100%;
-  background-repeat: repeat, no-repeat, no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E"), radial-gradient(ellipse 78% 68% at 50% 45%, rgba(0,0,0,0) 46%, rgba(0,0,0,.16) 76%, rgba(0,0,0,.40) 100%), linear-gradient(180deg, rgba(0,0,0,.30) 0%, rgba(0,0,0,0) 17%, rgba(0,0,0,0) 80%, rgba(0,0,0,.38) 100%), radial-gradient(ellipse 55% 45% at 10% -8%, rgba(255,214,160,.17) 0%, rgba(255,200,140,0) 70%);
+  background-size: 160px 160px, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
 }
 .stage__art.has-photo::before {
   content: "";
