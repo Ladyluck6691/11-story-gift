@@ -1,4 +1,4 @@
-/* SG FX: наезд + мягкое проявление 2.6s + тепло */
+/* SG FX 6: наезд + мягкое проявление + тепло + виньетка */
 .stage__art.has-photo {
   animation: sgKen 8s linear forwards, sgIn 2.6s cubic-bezier(.4,0,.2,1) both, sgWarm 8s linear forwards !important;
   transform-origin: 50% 50% !important;
@@ -7,3 +7,10 @@
 @keyframes sgKen { from { transform: scale(1.00) translate3d(0, 1%, 0); } to { transform: scale(1.15) translate3d(0, -1%, 0); } }
 @keyframes sgIn { 0% { opacity: .22; } 40% { opacity: .55; } 75% { opacity: .85; } 100% { opacity: 1; } }
 @keyframes sgWarm { from { filter: saturate(.94) brightness(.98); } to { filter: saturate(1.05) brightness(1.03); } }
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 68% at 50% 45%, rgba(0,0,0,0) 46%, rgba(0,0,0,.16) 76%, rgba(0,0,0,.40) 100%);
+}
