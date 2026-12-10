@@ -265,7 +265,7 @@
         if (s.img) {
           artEl.textContent = '';
           artEl.style.backgroundImage = "url('assets/scenes/" + s.img + ".webp')";
-          artEl.classList.add('has-photo');
+          artEl.classList.remove('has-photo'); void artEl.offsetWidth; artEl.classList.add('has-photo');
         } else {
           artEl.textContent = artFor(s);
           artEl.style.backgroundImage = '';
