@@ -95,6 +95,16 @@
       '</header>'
     );
     el.querySelector('[data-back]').addEventListener('click', function () { SG.app.back(); });
+    var sm = /^\u0428\u0430\u0433 (\d+) \u0438\u0437 (\d+)$/.exec(title);
+    if (sm) {
+      el.classList.add('topbar--step');
+      var pbar = document.createElement('div');
+      pbar.className = 'topbar__progress';
+      var pfill = document.createElement('i');
+      pfill.style.width = Math.round(sm[1] / sm[2] * 100) + '%';
+      pbar.appendChild(pfill);
+      el.appendChild(pbar);
+    }
     return el;
   }
 
@@ -284,7 +294,7 @@
       SG.state.sender = senderInput.value.trim();
       SG.state.traits = [];
       if (saveAndReturn()) return;
-      SG.app.go('photo');
+      SG.app.go('greeting');
     }
 
     el.querySelector('[data-next]').addEventListener('click', next);
@@ -292,86 +302,6 @@
     return { el: el, back: true };
   };
 
-  /* ================= S5. Фото ================= */
-  SG.screens.photo = function () {
-    const el = SG.h(
-      '<section>' +
-        topbar(stepLabel(3)).outerHTML +
-        '<h1>Добавим фото?</h1>' +
-        '<p class="muted">Необязательно. Фото появится в волшебной рамке в финале сказки.</p>' +
-        '<input type="file" id="photo-input" accept="image/*" hidden>' +
-        '<button class="photo-slot" type="button" data-slot>' +
-          '<span id="slot-empty">' +
-            '<span class="photo-slot__icon">📷</span>' +
-            '<b>Добавить фото</b>' +
-          '</span>' +
-          '<img id="slot-img" alt="Фото получателя" hidden>' +
-        '</button>' +
-        '<div class="spacer"></div>' +
-        '<div class="row" id="photo-actions" hidden>' +
-          '<button class="btn secondary" type="button" data-change>Заменить</button>' +
-          '<button class="btn secondary" type="button" data-remove>Удалить</button>' +
-        '</div>' +
-        '<div class="card note">' +
-          '<b>Что будет с фото</b>' +
-          '<p class="muted small">Файл удаляется автоматически через 30 дней или сразу — по кнопке «Удалить». ' +
-          'Мы не публикуем фото и не передаём его третьим лицам.</p>' +
-        '</div>' +
-        '<button class="btn" type="button" data-next>' + (SG.state.photo ? 'Дальше' : 'Дальше без фото') + '</button>' +
-      '</section>'
-    );
-
-    const input = el.querySelector('#photo-input');
-    const img = el.querySelector('#slot-img');
-    const empty = el.querySelector('#slot-empty');
-    const actions = el.querySelector('#photo-actions');
-    const nextBtn = el.querySelector('[data-next]');
-
-    function showPhoto(src) {
-      img.src = src;
-      img.hidden = false;
-      empty.hidden = true;
-      actions.hidden = false;
-      SG.state.photo = true;
-      SG.state.photoSrc = src;
-      nextBtn.textContent = 'Дальше';
-    }
-
-    el.querySelector('[data-slot]').addEventListener('click', function () { input.click(); });
-    el.querySelector('[data-change]').addEventListener('click', function (e) {
-      e.stopPropagation();
-      input.click();
-    });
-    el.querySelector('[data-remove]').addEventListener('click', function (e) {
-      e.stopPropagation();
-      img.hidden = true;
-      img.removeAttribute('src');
-      empty.hidden = false;
-      actions.hidden = true;
-      SG.state.photo = false;
-      SG.state.photoSrc = '';
-      nextBtn.textContent = 'Дальше без фото';
-    });
-
-    input.addEventListener('change', function () {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      if (file.size > 15 * 1024 * 1024) {
-        SG.toast('Файл больше 15 МБ');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (ev) { showPhoto(ev.target.result); };
-      reader.readAsDataURL(file);
-    });
-
-    nextBtn.addEventListener('click', function () {
-      if (saveAndReturn()) return;
-      SG.app.go('greeting');
-    });
-
-    return { el: el, back: true };
-  };
 
   /* ================= S5b. Поздравление =================
      Текст пишется до прохождения сказки, поэтому от пути он не зависит.
@@ -406,7 +336,7 @@
 
     const el = SG.h(
       '<section>' +
-        topbar(stepLabel(4)).outerHTML +
+        topbar(stepLabel(3)).outerHTML +
         '<h1>Пожелание для ' + esc(genName(name)) + '</h1>' +
         '<p class="muted">Это появится в самом конце, когда сказка закончится. Можно оставить готовый текст, можно написать своими словами.</p>' +
         (SG.theme() ? '<p class="muted small">Оформление: ' + SG.theme().art.forest + ' ' + SG.theme().label +
@@ -668,7 +598,7 @@
       : 'Как это увидит ребёнок';
     const el = SG.h(
       '<section>' +
-        topbar('Тариф').outerHTML +
+        topbar(stepLabel(4)).outerHTML +
         '<h1>Что вы получаете</h1>' +
         '<p class="muted">Оплата один раз. Без подписки и скрытых доплат.</p>' +
         '<div class="tariff-list">' +
@@ -953,6 +883,13 @@
         var mk = finaleRoot.querySelector('[data-make]');
         if (mk) mk.textContent = '\u2190 \u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044E';
       }
+      var sgBack = document.createElement('button');
+      sgBack.type = 'button';
+      sgBack.textContent = '\u2190';
+      sgBack.setAttribute('aria-label', 'Назад');
+      sgBack.className = 'sg-back';
+      sgBack.addEventListener('click', function () { exitGift(); });
+      finaleRoot.insertBefore(sgBack, finaleRoot.firstChild);
       finaleRoot.querySelector('[data-exit]').addEventListener('click', exitGift);
       finaleRoot.querySelector('[data-share]').addEventListener('click', function () {
         const text = tpl(TEXT.shareText, { name: vars.name });

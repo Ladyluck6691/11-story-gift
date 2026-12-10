@@ -841,3 +841,74 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
 body.is-gift [data-share],body.is-gift [data-make],body.is-gift [data-exit]{display:none!important}
 body.is-gift .finale .spacer,body.is-gift .finale-grid ~ .spacer{display:none!important}
 body.is-gift .finale-grid ~ [data-again]{display:none!important}
+
+
+/* ---- StoryGift: тихие кнопки навигации ---- */
+.sg-back {
+  background: none; border: 0; padding: 6px 10px;
+  font-size: 20px; line-height: 1; color: #6b6b6b;
+  opacity: .5; cursor: pointer; transition: opacity .18s;
+}
+.sg-back:hover, .sg-back:active { opacity: .9; }
+
+.sg-next { opacity: .6; transition: opacity .18s; }
+.sg-next:hover, .sg-next:active { opacity: 1; }
+
+
+/* ---- StoryGift: тихий шаг воронки ---- */
+.topbar--step { flex-wrap: wrap; }
+.topbar--step .topbar__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9b9b9b;
+}
+.topbar__progress {
+  flex-basis: 100%;
+  height: 2px;
+  margin-top: 7px;
+  background: rgba(0, 0, 0, .07);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.topbar__progress i {
+  display: block;
+  height: 100%;
+  background: #b08d3f;
+  border-radius: 2px;
+  transition: width .3s ease;
+}
+
+/* стрелка в шапке - видна, но не кричит */
+.topbar .icon-btn { opacity: .5; transition: opacity .18s; }
+.topbar .icon-btn:hover, .topbar .icon-btn:active { opacity: 1; }
+
+
+/* StoryGift: readable player controls */
+.hud .hud__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 50%;
+  background: rgba(18, 18, 22, .42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .28);
+  opacity: 1;
+  cursor: pointer;
+  transition: background .18s, transform .12s;
+}
+.hud .hud__btn:hover,
+.hud .hud__btn:active { background: rgba(30, 30, 36, .66); }
+.hud .hud__btn:active { transform: scale(.94); }

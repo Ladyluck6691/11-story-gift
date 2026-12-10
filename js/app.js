@@ -407,8 +407,17 @@
         pauseBtn.textContent = paused ? '▶' : '❚❚';
         player.classList.toggle('is-paused', paused);
       });
+      var sgNext = document.createElement('button');
+      sgNext.type = 'button';
+      sgNext.className = pauseBtn.className;
+      sgNext.textContent = '\u203A';
+      sgNext.setAttribute('aria-label', 'Следующая сцена');
+      sgNext.classList.add('sg-next');
+      sgNext.addEventListener('click', function (e) { e.stopPropagation(); advance(); });
+      pauseBtn.parentNode.insertBefore(sgNext, pauseBtn.nextSibling);
 
       return {
+        advance: advance,
         start: function () { enter(nodeId); raf = requestAnimationFrame(tick); },
         destroy: function () { if (raf) cancelAnimationFrame(raf); },
         isPaused: function () { return paused; }
