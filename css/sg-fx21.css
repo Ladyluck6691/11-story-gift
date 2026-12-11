@@ -1,12 +1,12 @@
 /* SG FX 19: набор + выход сцены из темноты, без JS */
 .stage__art.has-photo {
-  animation: sgKen 8s linear forwards, sgWarm 12s linear forwards !important;
+  animation: sgKen 15s linear infinite alternate, sgWarm 12s linear 300ms both !important;
   transform-origin: 50% 50% !important;
   will-change: transform, opacity, filter;
   clip-path: inset(0);
 }
-@keyframes sgKen { 0% { transform: scale(1.03) translate3d(0, 1%, 0); } 25% { transform: scale(1.055) translate3d(.30%, .45%, 0); } 50% { transform: scale(1.08) translate3d(-.22%, -.15%, 0); } 75% { transform: scale(1.115) translate3d(.18%, .35%, 0); } 100% { transform: scale(1.15) translate3d(0, -1%, 0); } }
-@keyframes sgWarm { 0% { filter: brightness(.40) blur(3px) saturate(.92); } 7% { filter: brightness(.74) blur(1px) saturate(.96); } 14% { filter: brightness(1.0) blur(0px) saturate(.99); } 45% { filter: brightness(1.02) blur(0px) saturate(1.01); } 100% { filter: brightness(1.03) blur(0px) saturate(1.05); } }
+@keyframes sgKen { 0% { transform: scale(1.03) translate3d(0, 1%, 0); } 25% { transform: scale(1.07) translate3d(.30%, .45%, 0); } 50% { transform: scale(1.11) translate3d(-.22%, -.15%, 0); } 75% { transform: scale(1.16) translate3d(.18%, .35%, 0); } 100% { transform: scale(1.22) translate3d(0, -1.6%, 0); } }
+@keyframes sgWarm { 0% { filter: brightness(.96) blur(1.6px); } 9% { filter: brightness(1.0) blur(0px); } 100% { filter: blur(0px); } }
 .stage::after {
   content: "";
   position: absolute;

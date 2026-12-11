@@ -1,0 +1,12 @@
+.stage__ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  transform: scale(1.03);
+  transform-origin: 50% 50%;
+  animation: sgGhostOut 1050ms cubic-bezier(.4, 0, .2, 1) forwards;
+}
+@keyframes sgGhostOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stage__ghost { display: none !important; } }.stage__ghost { animation: sgGhostFade 2600ms cubic-bezier(.55, 0, .3, 1) forwards !important; } @keyframes sgGhostFade { from { opacity: .999; scale: 1; } to { opacity: 0; scale: 1.05; } }
