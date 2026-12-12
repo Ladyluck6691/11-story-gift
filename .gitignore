@@ -33,3 +33,5 @@ voice-test/
 *.bak
 fix7.py
 fix8.py
+
+assets/audio_backup/
