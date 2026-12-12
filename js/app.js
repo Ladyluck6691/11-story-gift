@@ -275,13 +275,54 @@
         barEl.style.width = '0%';
       }
 
+      /* ---- Озвучка ---- */
+      var AU = { el: null, sub: "" };
+      function finDur(id) {
+        var m = window.AUDIO_LEN || {};
+        return m[id] || 7;
+      }
+      function auStop() {
+        if (AU.el) {
+          try { AU.el.pause(); } catch (e) {}
+          AU.el = null;
+        }
+        AU.sub = "";
+      }
+      function auPick(entry) {
+        if (!entry) return "";
+        if (typeof entry === "string") return entry;
+        var g = String((vars && (vars.gender || vars.sex || vars.who)) || "");
+        var female = /^(f|\u0436|female|\u0434\u0435\u0432\u043e\u0447\u043a\u0430|\u0434)$/i.test(g);
+        return (female && entry.f) ? entry.f : (entry.m || entry.f || "");
+      }
+      function auPlay(name) {
+        if (!name) return;
+        try {
+          var a = new Audio("assets/audio/" + name);
+          a.preload = "auto";
+          AU.el = a;
+          var p = a.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+      function auUnlock() { AU.sub = ""; }
+      document.addEventListener("pointerdown", auUnlock);
+      document.addEventListener("keydown", auUnlock);
+
       function updateSubs() {
-        if (!scene || !scene.subs) return;
-        let txt = '';
+        if (!scene || !scene.subs) { auStop(); return; }
+        let txt = '', idx = -1;
         for (let i = 0; i < scene.subs.length; i++) {
-          if (elapsed >= scene.subs[i].t) txt = scene.subs[i].text;
+          if (elapsed >= scene.subs[i].t) { txt = scene.subs[i].text; idx = i; }
         }
         subEl.textContent = tpl(txt, vars);
+        var sk = nodeId + '#' + idx;
+        if (sk !== AU.sub) {
+          AU.sub = sk;
+          if (AU.el) { try { AU.el.pause(); } catch (e) {} AU.el = null; }
+          var list = (window.AUDIO_MAP || {})[nodeId];
+          if (idx >= 0 && list && list[idx]) auPlay(auPick(list[idx]));
+        }
       }
 
       /* ---- Точка выбора ---- */
@@ -341,7 +382,7 @@
           currentFinale = fid;
           setScene({
             art: f.art, img: 'finale', palette: 'gold', pill: 'Финал',
-            duration: 7, nameCard: true,
+            duration: finDur(fid), nameCard: true,
             subs: [{ t: 0, text: f.text }],
             kind: 'finale'
           });
@@ -404,6 +445,10 @@
 
       pauseBtn.addEventListener('click', function () {
         paused = !paused;
+        if (AU.el) {
+          if (paused) { try { AU.el.pause(); } catch (e) {} }
+          else { var pr = AU.el.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        }
         pauseBtn.textContent = paused ? '▶' : '❚❚';
         player.classList.toggle('is-paused', paused);
       });
@@ -419,7 +464,7 @@
       return {
         advance: advance,
         start: function () { enter(nodeId); raf = requestAnimationFrame(tick); },
-        destroy: function () { if (raf) cancelAnimationFrame(raf); },
+        destroy: function () { if (raf) cancelAnimationFrame(raf); auStop(); },
         isPaused: function () { return paused; }
       };
     }
