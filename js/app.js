@@ -311,6 +311,7 @@
       document.addEventListener("keydown", auUnlock);
 
       function updateSubs() {
+        muSync(nodeId);
         if (!scene || !scene.subs) { auStop(); return; }
         let txt = '', idx = -1;
         for (let i = 0; i < scene.subs.length; i++) {
@@ -407,6 +408,7 @@
       }
 
       function finish(finaleId) {
+        muStop();
         finished = true;
         onFinish({ finale: finaleId || currentFinale, path: st.path.slice() });
       }
@@ -447,6 +449,7 @@
 
       pauseBtn.addEventListener('click', function () {
         paused = !paused;
+        muPause(paused);
         if (AU.el) {
           if (paused) { try { AU.el.pause(); } catch (e) {} }
           else { var pr = AU.el.play(); if (pr && pr.catch) pr.catch(function () {}); }
@@ -465,7 +468,7 @@
 
       return {
         advance: advance,
-        start: function () { enter(nodeId); raf = requestAnimationFrame(tick); },
+        start: function () { muStart(); enter(nodeId); raf = requestAnimationFrame(tick); },
         destroy: function () { if (raf) cancelAnimationFrame(raf); auStop(); },
         isPaused: function () { return paused; }
       };
