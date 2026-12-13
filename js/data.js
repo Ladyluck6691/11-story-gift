@@ -393,3 +393,15 @@ if (typeof window !== 'undefined') {
   window.TEXT = TEXT;
   window.tpl = tpl;
 }
+
+/* Demo voice bridge: demo id -> story scene id in AUDIO_MAP */
+window.DEMO_AUDIO = {
+  d_intro: 'intro',
+  d_help: 'b2a',
+  d_hello: 'b2c',
+  d_skip: 'b2b',
+  d_star: 'b3a',
+  d_bell: 'b3b',
+  d_ginger: 'b3c',
+  d_outro: 'merge3'
+};

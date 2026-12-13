@@ -322,6 +322,7 @@
           AU.sub = sk;
           if (AU.el) { try { AU.el.pause(); } catch (e) {} AU.el = null; }
           var list = (window.AUDIO_MAP || {})[nodeId];
+          if (!list && window.DEMO_AUDIO && window.DEMO_AUDIO[nodeId]) { list = window.AUDIO_MAP[window.DEMO_AUDIO[nodeId]]; }
           if (idx >= 0 && list && list[idx]) auPlay(auPick(list[idx]));
         }
       }
