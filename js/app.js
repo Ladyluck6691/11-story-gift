@@ -1,4 +1,4 @@
-/* app.js — состояние, роутер и плеер квеста с ветвлением. */
+﻿/* app.js — состояние, роутер и плеер квеста с ветвлением. */
 
 (function (global) {
   'use strict';
@@ -298,6 +298,7 @@
       function auPlay(name) {
         if (!name) return;
         try {
+          try { if (AU.el) { AU.el.pause(); AU.el.currentTime = 0; } } catch (e0) {}
           var a = new Audio("assets/audio/" + name);
           a.preload = "auto";
           AU.el = a;
