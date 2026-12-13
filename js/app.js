@@ -299,7 +299,7 @@
         if (!name) return;
         try {
           try { if (AU.el) { AU.el.pause(); AU.el.currentTime = 0; } } catch (e0) {}
-          var a = new Audio("assets/audio/" + name + "?v=7");
+          var a = new Audio("assets/audio/" + name + "?v=8");
           a.preload = "auto";
           AU.el = a;
           var p = a.play();
