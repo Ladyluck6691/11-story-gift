@@ -1,4 +1,4 @@
-notepad js\sg(function () {
+(function () {
   var GHOST_LIFT = 1.03;
 
   var bound = null, prev = '', lastT = '', raf = 0;
