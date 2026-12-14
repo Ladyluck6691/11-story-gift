@@ -573,7 +573,7 @@
         story: DEMO,
         vars: { name: cap(SG.state.name || 'друг') },
         theme: SG.theme(),
-        onFinish: startPhone
+        onFinish: function () { }
       });
       player.start();
     }
