@@ -10,3 +10,7 @@
 }
 @keyframes sgGhostOut { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .stage__ghost { display: none !important; } }.stage__ghost { animation: sgGhostFade 2600ms cubic-bezier(.55, 0, .3, 1) forwards !important; } @keyframes sgGhostFade { from { opacity: .999; scale: 1; } to { opacity: 0; scale: 1.05; } }
+
+/* plain crossfade: scene image fades in, no ghost clone */
+.stage__art.has-photo { animation: sgSimpleIn 520ms ease both, sgKen 15s linear infinite alternate, sgWarm 12s linear 300ms both !important; }
+@keyframes sgSimpleIn { from { opacity: 0; } to { opacity: 1; } }

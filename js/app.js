@@ -293,13 +293,14 @@
         if (typeof entry === "string") return entry;
         var g = String((vars && (vars.gender || vars.sex || vars.who)) || "");
         var female = /^(f|\u0436|female|\u0434\u0435\u0432\u043e\u0447\u043a\u0430|\u0434)$/i.test(g);
-        return (female && entry.f) ? entry.f : (entry.m || entry.f || "");
+        return (entry.m || entry.f || "");
       }
       function auPlay(name) {
         if (!name) return;
         try {
           try { if (AU.el) { AU.el.pause(); AU.el.currentTime = 0; } } catch (e0) {}
           var a = new Audio("assets/audio/" + name + "?v=8");
+          console.log("[audio] file=" + name + " caller=" + ((new Error().stack.split("\n")[2] || "").trim()));
           a.preload = "auto";
           AU.el = a;
           var p = a.play();

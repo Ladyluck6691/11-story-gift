@@ -5,7 +5,7 @@
   will-change: transform, opacity, filter;
   clip-path: inset(0);
 }
-@keyframes sgKen { 0% { transform: scale(1.03) translate3d(0, 1%, 0); } 25% { transform: scale(1.07) translate3d(.30%, .45%, 0); } 50% { transform: scale(1.11) translate3d(-.22%, -.15%, 0); } 75% { transform: scale(1.16) translate3d(.18%, .35%, 0); } 100% { transform: scale(1.22) translate3d(0, -1.6%, 0); } }
+@keyframes sgKen { 0% { transform: scale(1.03) translate3d(0, 1%, 0); } 25% { transform: scale(1.04) translate3d(.30%, .45%, 0); } 50% { transform: scale(1.06) translate3d(-.22%, -.15%, 0); } 75% { transform: scale(1.08) translate3d(.18%, .35%, 0); } 100% { transform: scale(1.10) translate3d(0, -1.6%, 0); } }
 @keyframes sgWarm { 0% { filter: brightness(.96) blur(1.6px); } 9% { filter: brightness(1.0) blur(0px); } 100% { filter: blur(0px); } }
 .stage::after {
   content: "";
