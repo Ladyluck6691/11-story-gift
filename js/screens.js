@@ -539,7 +539,7 @@
       player.start();
     }
 
-    (function () { var hint = el.querySelector("#demo-hint"); if (!hint) { startDemo(); return; } var b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0434\u0435\u043c\u043e"; b.addEventListener("click", function () { b.style.display = "none"; startDemo(); }); hint.appendChild(b); })();
+    (function(){var hint=el.querySelector("#demo-hint");if(!hint){startDemo();return;}el.classList.add("is-idle");stage.appendChild(hint);stage.classList.add("has-poster");stage.style.backgroundImage="url('assets/scenes/intro.webp')";var b=document.createElement("button");b.className="btn";b.type="button";b.textContent="\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0434\u0435\u043c\u043e";b.addEventListener("click",function(){stage.classList.remove("has-poster");stage.style.backgroundImage="";stage.innerHTML="";startDemo();});hint.appendChild(b);})();
 
     skipBtn.addEventListener('click', continueOrder);
 
