@@ -448,7 +448,10 @@
       }
 
       function finish(finaleId) {
-        muStop();
+        /* Музыка гаснет за 0.7 с, а не обрывается. Пока затухание идёт,
+           обычная muStop() его не перебивает — иначе экран успевает
+           смениться и гасить уже нечего. */
+        if (window.muFadeStop) window.muFadeStop(700); else muStop();
         finished = true;
         onFinish({ finale: finaleId || currentFinale, path: st.path.slice() });
       }
