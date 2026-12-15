@@ -981,3 +981,124 @@ body.is-play .subtitle { bottom: calc(20px + var(--safe-bottom)); }
     box-shadow: 0 0 0 1px rgba(255,255,255,.06);
   }
 }
+
+/* ==================================================================
+   Демо во весь экран (правка от 15.12.2026)
+   Только экран demo: и «Демо за 30 секунд» с главной, и «Проверка
+   сказки» внутри оформления. Экран preview с нарисованным телефоном
+   не затрагивается.
+
+   Раскладка сверху вниз — чтобы ничего не перекрывалось:
+     • по центру сверху   — стрелка «назад»
+     • слева/справа сверху — кнопки плеера (пауза и «следующий кадр»)
+   Стрелка по центру: в кадре это свободное место между кнопками плеера.
+
+   Классы is-play / is-demo ставит render() в app.js,
+   is-ended — showEnd() в screens.js, когда демо доиграло.
+   ================================================================== */
+
+/* пока демо идёт — страница не прокручивается; после — прокручивается */
+body.is-demo {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body.is-demo .app {
+  max-width: 430px;
+  margin: 0 auto;
+  height: auto;
+  min-height: 100dvh;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+body.is-demo .screen { position: relative; }
+
+/* кадр от края до края */
+body.is-demo #demo-stage {
+  height: 100dvh;
+  margin-bottom: 0;
+}
+body.is-demo .player {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* постер тоже без скруглений и тени */
+body.is-demo .is-idle .stage-root.has-poster {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* кнопки плеера не должны уезжать под вырез и под полоску жестов */
+body.is-demo .hud { top: calc(14px + var(--safe-top)); }
+body.is-demo .subtitle { bottom: calc(20px + var(--safe-bottom)); }
+
+/* ---- шапка: только стрелка «назад», по центру сверху ---- */
+body.is-demo .screen > .topbar {
+  position: absolute;
+  top: calc(12px + var(--safe-top));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0;
+  width: auto;
+  z-index: 9;
+}
+/* название экрана на кадре не нужно — оно и закрывало картинку */
+body.is-demo .screen > .topbar .topbar__title { display: none; }
+body.is-demo .screen > .topbar .icon-btn {
+  width: 40px;
+  height: 40px;
+  opacity: 1;
+  color: #FFF6E5;
+  background: rgba(8,12,24,.55);
+  border-color: rgba(255,255,255,.24);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* ---- «Пропустить демо»: только на постере, справа сверху ---- */
+body.is-demo .screen > .demo-skip { display: none; }
+
+body.is-demo .screen.is-idle > .demo-skip {
+  display: flex;
+  position: absolute;
+  top: calc(14px + var(--safe-top));
+  right: 10px;
+  left: auto;
+  bottom: auto;
+  padding: 0;
+  z-index: 9;
+}
+body.is-demo .screen > .demo-skip .linkbtn {
+  color: #FFF6E5;
+  background: rgba(8,12,24,.55);
+  padding: 9px 13px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 12px;
+  line-height: 1.2;
+  min-height: 0;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* подсказка на постере — над полоской жестов */
+body.is-demo .is-idle .demo-hint {
+  right: 14px;
+  bottom: calc(16px + var(--safe-bottom));
+}
+
+/* ---- демо доиграло: кадр сжимается, снизу карточка с кнопками ---- */
+body.is-demo .screen.is-ended {
+  padding-bottom: calc(24px + var(--safe-bottom));
+}
+body.is-demo .screen.is-ended > #demo-stage {
+  height: 44dvh;
+}
+body.is-demo .screen.is-ended > #demo-end {
+  padding: 14px 16px 0;
+}
