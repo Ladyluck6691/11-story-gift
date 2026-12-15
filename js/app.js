@@ -109,9 +109,11 @@
     const inst = factory(params || {});
     const node = inst.el;
     node.classList.add('screen');
-    /* Сказку показываем во весь экран: стили в css/styles.css ищут этот класс
-       на body. На всех остальных экранах он снимается. */
-    document.body.classList.toggle('is-play', screenId === 'play');
+    /* Сказку и демо показываем во весь экран: стили в css/styles.css ищут
+       эти классы на body. На всех остальных экранах они снимаются. */
+    const isDemo = screenId === 'demo';
+    document.body.classList.toggle('is-play', screenId === 'play' || isDemo);
+    document.body.classList.toggle('is-demo', isDemo);
 
     const appEl = document.getElementById('app');
     const olds = Array.prototype.slice.call(appEl.children);

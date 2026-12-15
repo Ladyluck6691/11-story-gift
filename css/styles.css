@@ -981,3 +981,103 @@ body.is-play .subtitle { bottom: calc(20px + var(--safe-bottom)); }
     box-shadow: 0 0 0 1px rgba(255,255,255,.06);
   }
 }
+
+/* ==================================================================
+   Демо во весь экран (правка 15.12.2026)
+   Только экран demo: и «Демо за 30 секунд» с главной, и «Проверка
+   сказки» внутри оформления. Экран preview (демо внутри нарисованного
+   телефона) не затрагивается.
+   Классы is-play / is-demo ставит render() в app.js,
+   класс is-ended — showEnd() в screens.js, когда демо доиграло.
+   ================================================================== */
+
+/* пока демо идёт — страница не прокручивается; после — прокручивается */
+body.is-demo {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body.is-demo .app {
+  max-width: 430px;
+  margin: 0 auto;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+body.is-demo .screen { position: relative; }
+
+/* кадр демо во весь экран */
+body.is-demo #demo-stage {
+  height: 100dvh;
+  margin-bottom: 0;
+}
+
+/* шапка плавает поверх кадра, чтобы не отнимать высоту у картинки */
+body.is-demo .screen > .topbar {
+  position: absolute;
+  top: calc(10px + var(--safe-top));
+  left: 10px;
+  right: 10px;
+  margin: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+body.is-demo .screen > .topbar > * { pointer-events: auto; }
+
+body.is-demo .screen > .topbar .icon-btn {
+  background: rgba(8,12,24,.55);
+  border-color: rgba(255,255,255,.22);
+  color: #FFF6E5;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+body.is-demo .screen > .topbar .topbar__title {
+  color: #FFF6E5;
+  background: rgba(8,12,24,.55);
+  padding: 5px 10px;
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* «Пропустить демо» — плавает у нижнего края кадра */
+body.is-demo .screen > .demo-skip {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(16px + var(--safe-bottom));
+  padding: 0;
+  z-index: 7;
+}
+body.is-demo .screen > .demo-skip .linkbtn {
+  color: #FFF6E5;
+  background: rgba(8,12,24,.55);
+  padding: 8px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 13px;
+  min-height: 0;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* подсказка на постере тоже не должна уезжать под полоску жестов */
+body.is-demo .is-idle .demo-hint {
+  right: 14px;
+  bottom: calc(16px + var(--safe-bottom));
+}
+
+/* демо доиграло: кадр сжимается, снизу появляется карточка с кнопками */
+body.is-demo .screen.is-ended {
+  padding-bottom: calc(20px + var(--safe-bottom));
+}
+body.is-demo .screen.is-ended > #demo-stage {
+  height: 42dvh;
+  border-radius: 0 0 20px 20px;
+  overflow: hidden;
+}
+body.is-demo .screen.is-ended > #demo-end {
+  padding: 14px 16px 0;
+}
