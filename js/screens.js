@@ -503,8 +503,6 @@
           '</div>' +
           '<button class="btn" type="button" data-continue>Продолжить — оформить</button>' +
           '<div class="spacer"></div>' +
-          '<button class="btn secondary" type="button" data-preview>' + demoPreview + '</button>' +
-          '<div class="spacer"></div>' +
           '<button class="linkbtn" type="button" data-again>Посмотреть ещё раз</button>';
       } else {
         end.innerHTML =
@@ -515,8 +513,6 @@
           '</div>' +
           '<button class="btn" type="button" data-continue>Создать полную сказку</button>' +
           '<div class="spacer"></div>' +
-          '<button class="btn secondary" type="button" data-preview>' + demoPreview + '</button>' +
-          '<div class="spacer"></div>' +
           '<button class="linkbtn" type="button" data-again>Посмотреть ещё раз</button>';
       }
 
@@ -524,9 +520,6 @@
       end.querySelector('[data-again]').addEventListener('click', function () {
         end.innerHTML = '';
         startDemo();
-      });
-      end.querySelector('[data-preview]').addEventListener('click', function () {
-        SG.app.go('preview');
       });
     }
 
@@ -724,7 +717,7 @@
     const el = SG.h(
       '<section>' +
         '<div class="hero hero--small"><div class="snow">' + makeSnow(10) + '</div>' +
-          '<h1>' + esc(cap(SG.state.name || 'друг')) + ', подарок готов</h1>' +
+          '<h1>Подарок готов</h1>' +
           '<p>Ссылка работает в любом браузере — Telegram не обязателен.</p>' +
         '</div>' +
         greetCard({ name: cap(SG.state.name || 'друг'), sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +

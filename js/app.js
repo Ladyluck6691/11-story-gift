@@ -303,7 +303,7 @@
         return (entry.m || entry.f || "");
       }
       /* Один адрес на весь файл. */
-      function auUrl(name) { return "assets/audio/" + name + "?v=9"; }
+      function auUrl(name) { return "assets/audio/" + name + "?v=8"; }
 
       /* Скачать файл заранее, пока звучит предыдущая реплика.
          Обрыв был не из-за длины кадра: файл создавался в момент, когда
