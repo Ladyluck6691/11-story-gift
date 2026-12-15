@@ -1042,26 +1042,35 @@ body.is-demo .screen > .topbar .topbar__title {
   backdrop-filter: blur(8px);
 }
 
-/* «Пропустить демо» — плавает у нижнего края кадра */
-body.is-demo .screen > .demo-skip {
+/* «Пропустить демо» — только на первом экране (постер), в правом верхнем углу.
+   На кадрах демо её нет: она перекрывала картинку и субтитры. */
+body.is-demo .screen > .demo-skip { display: none; }
+
+body.is-demo .screen.is-idle > .demo-skip {
+  display: flex;
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: calc(16px + var(--safe-bottom));
+  top: calc(12px + var(--safe-top));
+  right: 10px;
+  left: auto;
+  bottom: auto;
   padding: 0;
-  z-index: 7;
+  z-index: 8;
 }
 body.is-demo .screen > .demo-skip .linkbtn {
   color: #FFF6E5;
   background: rgba(8,12,24,.55);
-  padding: 8px 16px;
+  padding: 9px 13px;
   border-radius: 999px;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.2;
   min-height: 0;
+  white-space: nowrap;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
+
+/* конец блока «Демо во весь экран» */
 
 /* подсказка на постере тоже не должна уезжать под полоску жестов */
 body.is-demo .is-idle .demo-hint {
