@@ -153,7 +153,7 @@
           '</ul>' +
         '</div>' +
 
-        '<button class="btn" type="button" data-create>Создать поздравление</button>' +
+        '<button class="btn btn--dock" type="button" data-create>Создать поздравление</button>' +
         '<div class="spacer"></div>' +
         '<button class="btn secondary" type="button" data-how>Как это работает</button>' +
         '<div class="spacer"></div>' +
@@ -207,7 +207,7 @@
           '<span class="muted small">На свитке будет</span>' +
           '<b id="scroll-preview">—</b>' +
         '</div>' +
-        '<button class="btn" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
+        '<button class="btn btn--dock" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
       '</section>'
     );
 
@@ -281,7 +281,7 @@
 '<input id="sender" type="text" placeholder="Мама и папа" maxlength="24" ' +
             'autocomplete="off" value="' + esc(SG.state.sender) + '">' +
         '</label>' +
-'<button class="btn" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
+'<button class="btn btn--dock" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
       '</section>'
     );
 
@@ -359,7 +359,7 @@
             (sender ? '<p class="greet-card__from">' + esc(cap(sender)) + '</p>' : '') +
           '</div>' +
         '</div>' +
-        '<button class="btn" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
+        '<button class="btn btn--dock" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
       '</section>'
     );
 
@@ -565,7 +565,7 @@
           '<div class="phone__screen" id="phone-stage"></div>' +
         '</div>' +
         greetCard({ name: cap(SG.state.name || 'друг'), sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
-        '<button class="btn" type="button" data-next>Дальше</button>' +
+        '<button class="btn btn--dock" type="button" data-next>Дальше</button>' +
       '</section>'
     );
 
@@ -615,7 +615,7 @@
             '</ul>' +
           '</div>' +
         '</div>' +
-        '<button class="btn" type="button" data-next>Продолжить — ' + t.price + ' ₽</button>' +
+        '<button class="btn btn--dock" type="button" data-next>Продолжить — ' + t.price + ' ₽</button>' +
         '<div class="spacer"></div>' +
         '<button class="btn secondary" type="button" data-preview>' + previewLabel + '</button>' +
       '</section>'
@@ -664,7 +664,7 @@
           '</div>' +
         '</div>' +
         '<p class="muted small">Без подписки. Оплата один раз. Ссылка выдаётся сразу после оплаты.</p>' +
-        '<button class="btn" type="button" data-pay>Оплатить ' + tariff.price + ' ₽</button>' +
+        '<button class="btn btn--dock" type="button" data-pay>Оплатить ' + tariff.price + ' ₽</button>' +
       '</section>'
     );
 
@@ -731,7 +731,7 @@
         greetCard({ name: cap(SG.state.name || 'друг'), sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
         '<div class="link-box" id="link-box">' + link + '</div>' +
         '<div class="spacer"></div>' +
-        '<button class="btn" type="button" data-share>Поделиться</button>' +
+        '<button class="btn btn--dock" type="button" data-share>Поделиться</button>' +
         '<div class="spacer"></div>' +
         '<button class="btn secondary" type="button" data-copy>Скопировать ссылку</button>' +
         '<div class="spacer"></div>' +
@@ -778,7 +778,7 @@
         (sender ? '<p class="muted">' + sender + '</p>' : '') +
         '<p class="muted small">около 3 мин · 3 выбора · 3 финала</p>' +
         '<div class="spacer"></div>' +
-        '<button class="btn gold" type="button" data-open>Открыть</button>' +
+        '<button class="btn btn--dock gold" type="button" data-open>Открыть</button>' +
       '</section>'
     );
 
@@ -917,7 +917,7 @@
             '</div>';
           }).join('') +
         '</div>' +
-        '<button class="btn" type="button" data-again>Начать заново</button>' +
+        '<button class="btn btn--dock" type="button" data-again>Начать заново</button>' +
         '<div class="spacer"></div>' +
         '<button class="linkbtn" type="button" data-exit>Выйти</button>' +
       '</section>'

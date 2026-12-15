@@ -1102,3 +1102,58 @@ body.is-demo .screen.is-ended > #demo-stage {
 body.is-demo .screen.is-ended > #demo-end {
   padding: 14px 16px 0;
 }
+
+/* ==================================================================
+   Единый каркас экранов сайта (правка от 15.12.2026)
+
+   Демо и сказку не трогаем: у них свои полноэкранные правила выше,
+   а все селекторы здесь начинаются с :not(.is-play):not(.is-demo).
+
+   • одна колонка 430 px, по центру — на всех экранах одинаково
+   • одна кнопка действия закреплена внизу и всегда на виду
+   • под ней мягкое затемнение, чтобы текст не просвечивал
+   • снизу запас, чтобы последний блок не уезжал под кнопку
+   ================================================================== */
+
+body:not(.is-play):not(.is-demo) .app {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding-bottom: calc(104px + var(--safe-bottom) + var(--tg-bottom));
+}
+
+/* затемнение под закреплённой кнопкой */
+body:not(.is-play):not(.is-demo)::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(96px + var(--safe-bottom) + var(--tg-bottom));
+  background: linear-gradient(to top, var(--bg) 56%, rgba(0, 0, 0, 0));
+  pointer-events: none;
+  z-index: 39;
+}
+
+/* главная кнопка экрана — внизу, поверх всего */
+body:not(.is-play):not(.is-demo) .btn--dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(12px + var(--safe-bottom) + var(--tg-bottom));
+  width: min(398px, calc(100vw - 32px));
+  margin: 0;
+  z-index: 40;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, .22), 0 2px 6px rgba(15, 23, 42, .12);
+}
+
+/* одна и та же типографика заголовков на всех экранах сайта */
+body:not(.is-play):not(.is-demo) .screen > h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 8px 0 10px;
+  letter-spacing: -.01em;
+}
+body:not(.is-play):not(.is-demo) .screen > p.muted {
+  margin: 0 0 16px;
+}
