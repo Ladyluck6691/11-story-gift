@@ -475,7 +475,14 @@
       return {
         advance: advance,
         start: function () { muStart(); enter(nodeId); raf = requestAnimationFrame(tick); },
-        destroy: function () { if (raf) cancelAnimationFrame(raf); auStop(); },
+        /* Выход из сказки или демо — любым путём: кнопкой, стрелкой «назад»
+           или досрочным «Пропустить». Гасим и озвучку, и фоновую музыку:
+           раньше музыка оставалась играть, если выйти не досмотрев. */
+        destroy: function () {
+          if (raf) cancelAnimationFrame(raf);
+          auStop();
+          if (window.muStop) window.muStop();
+        },
         isPaused: function () { return paused; }
       };
     }
