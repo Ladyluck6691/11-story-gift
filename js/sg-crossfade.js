@@ -1,13 +1,29 @@
-/* v5: no blank frame, no flash, no doubling */
+/* v6: alive but clean.
+   - zoom runs on the element itself (WAAPI), so the class churn in app.js
+     can no longer restart it -> no flash
+   - glare sweep stays off (it was the bright band)
+   - dust sparkle kept, static, no restart
+   - soft crossfade: old frame on a separate layer fades out over the new one.
+     Both frames are decoded by then, so no blank frame is possible.
+   - previous frame is still held until the next one is decoded */
 (function () {
   'use strict';
+
+  var XFADE = 220;
+  if (window.SG_NO_XFADE) XFADE = 0;
 
   var st = document.createElement('style');
   st.textContent =
     '.stage__art.has-photo{animation:none!important}' +
-    '.stage__art.has-photo::before,.stage__art.has-photo::after{display:none!important;animation:none!important}';
+    '.stage__art.has-photo::before{display:none!important;animation:none!important}' +
+    '.stage__art.has-photo::after{display:block!important;animation:none!important;' +
+      'opacity:.3!important;transform:none!important}' +
+    '.sg-xf{position:absolute;inset:0;pointer-events:none;z-index:2;' +
+      'background-size:cover;background-position:center;background-repeat:no-repeat;' +
+      'will-change:opacity}';
   (document.head || document.documentElement).appendChild(st);
 
+  /* ---- preload, holding references so the decoder keeps them ---- */
   var ready = Object.create(null);
   var hold = [];
 
@@ -45,10 +61,49 @@
   }
   pump();
 
-  function urlOf(str) {
-    if (!str) return '';
-    var m = /url\(["']?([^"')]+)["']?\)/.exec(str);
+  /* ---- zoom: driven on the element, immune to class churn ---- */
+  function zoomOn(art) {
+    if (!art.animate || art.__sgZoom) return;
+    art.__sgZoom = 1;
+    try {
+      art.animate([
+        { transform: 'scale(1.03) translate3d(0, 1%, 0)' },
+        { transform: 'scale(1.06) translate3d(-0.22%, -0.15%, 0)', offset: 0.5 },
+        { transform: 'scale(1.10) translate3d(0, -1.6%, 0)' }
+      ], { duration: 15000, iterations: Infinity, direction: 'alternate', easing: 'linear' });
+    } catch (e) { art.__sgZoom = 0; }
+  }
+
+  function urlOf(s) {
+    if (!s) return '';
+    var m = /url\(["']?([^"')]+)["']?\)/.exec(s);
     return m ? m[1] : '';
+  }
+
+  function crossfade(art, oldUrl) {
+    if (XFADE <= 0 || !oldUrl || !art.animate || !art.parentNode) return;
+    var g;
+    try {
+      g = document.createElement('div');
+      g.className = 'sg-xf';
+      g.style.backgroundImage = 'url("' + oldUrl + '")';
+      var cs = getComputedStyle(art);
+      if (cs.transform && cs.transform !== 'none') {
+        g.style.transform = cs.transform;
+        g.style.transformOrigin = cs.transformOrigin;
+      }
+      art.parentNode.appendChild(g);
+      var a = g.animate(
+        [{ opacity: 1 }, { opacity: 0 }],
+        { duration: XFADE, easing: 'ease-out', fill: 'forwards' }
+      );
+      var kill = function () { if (g && g.parentNode) g.parentNode.removeChild(g); };
+      a.onfinish = kill;
+      a.oncancel = kill;
+      setTimeout(kill, XFADE + 400);
+    } catch (e) {
+      if (g && g.parentNode) g.parentNode.removeChild(g);
+    }
   }
 
   var attached = new WeakSet();
@@ -67,6 +122,14 @@
       busy = false;
     }
 
+    function commit(u) {
+      var old = shown;
+      setBg(u);
+      shown = u;
+      zoomOn(art);
+      if (old && old !== u) crossfade(art, old);
+    }
+
     new MutationObserver(function () {
       if (busy) return;
       var u = urlOf(art.style.backgroundImage);
@@ -74,7 +137,7 @@
       if (u === shown && u === wanted) return;
       wanted = u;
 
-      if (ready[u] === 1) { shown = u; return; }
+      if (ready[u] === 1) { commit(u); return; }
 
       load(u);
       if (shown && urlOf(art.style.backgroundImage) !== shown) setBg(shown);
@@ -84,7 +147,7 @@
         tries++;
         if (ready[u] === 1 || tries > 400) {
           clearInterval(tick);
-          if (wanted === u && u !== shown) { setBg(u); shown = u; }
+          if (wanted === u && u !== shown) commit(u);
         }
       }, 20);
     }).observe(art, { attributes: true, attributeFilter: ['style'] });
