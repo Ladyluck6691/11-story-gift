@@ -1,14 +1,11 @@
-/* v10: same transition as v9 (do not touch). Only the glare band changed:
-   it is now wide and soft and takes ~9 s to cross, instead of a quick streak.
-   - ZOOM: restarted on every frame, and also started for the very first
-     picture, which arrives before this script attaches. Driven through
-     WAAPI on the element, so the class churn in app.js cannot break it.
-     A zoom restart is not a flash: it carries no blur and no brightness.
-   - GLARE: the light band. Own layer inside .stage, under the captions,
-     drifting across once every 16 s. Lives outside the art element,
-     so app.js cannot restart it.
-   - DUST: brought back as its own layer too, drifting and fading like
-     before, instead of one flat picture.
+/* v12: the transition stays exactly as in v9. The glare band is no longer
+   rebuilt by hand: its original rule in css/sg-fx21.css is allowed to run.
+   That rule sits on .stage__art.has-photo, and app.js recreates that class on
+   every frame, so the band restarts with its 1 s delay and is only ever seen
+   as a faint edge -- which is how it always looked. Rebuilding it faithfully
+   still produced a full uninterrupted pass, and that read as wide and fast.
+   - ZOOM: exploded onto the element via WAAPI, immune to the class churn.
+   - DUST: own layer inside .stage, drifting on a 14 s loop.
    - NAPLYV: unchanged, 450 ms, old frame underneath. */
 (function () {
   'use strict';
@@ -21,12 +18,11 @@
   var st = document.createElement('style');
   st.textContent =
     '.stage__art.has-photo{animation:none!important}' +
-    '.stage__art.has-photo::before{display:none!important;animation:none!important}' +
     '.stage__art.has-photo::after{display:none!important;animation:none!important}' +
     '.sg-ghost{position:absolute;inset:0;pointer-events:none;' +
       'background-size:cover;background-position:center;background-repeat:no-repeat;' +
       'will-change:opacity}' +
-    '.sg-glare,.sg-dust{position:absolute;pointer-events:none;z-index:1;' +
+    '.sg-dust{position:absolute;pointer-events:none;z-index:1;' +
       'mix-blend-mode:screen;will-change:transform,opacity}';
   (document.head || document.documentElement).appendChild(st);
 
@@ -81,11 +77,7 @@
     } catch (e) { art.__sgZoomAnim = null; }
   }
 
-  /* ---- light band + sparkle, own layers inside .stage ---- */
-  /* copied verbatim from css/sg-fx21.css .stage__art.has-photo::before */
-  var GLARE_BG = 'linear-gradient(105deg, rgba(255,255,255,0) 42%, ' +
-                 'rgba(255,236,205,.09) 50%, rgba(255,255,255,0) 58%)';
-
+  /* ---- dust: own layer inside .stage ---- */
   var DUST_BG =
     'radial-gradient(circle 1.2px at 20% 78%, rgba(255,236,205,.55), rgba(255,236,205,0) 60%),' +
     'radial-gradient(circle 1px at 68% 61%, rgba(255,240,215,.42), rgba(255,240,215,0) 60%),' +
@@ -94,43 +86,18 @@
     'radial-gradient(circle 1.1px at 8% 47%, rgba(255,232,200,.30), rgba(255,232,200,0) 60%)';
 
   function kids(stage) {
-    var out = { glare: null, dust: null };
+    var out = { dust: null };
     var n = stage.children;
     for (var i = 0; i < n.length; i++) {
-      var c = n[i];
-      if (c.className === 'sg-glare') out.glare = c;
-      else if (c.className === 'sg-dust') out.dust = c;
+      if (n[i].className === 'sg-dust') out.dust = n[i];
     }
     return out;
-  }
-
-  /* original timing: 9s, 1s delay, one pass, -55% -> 55%, ease-in-out */
-  function glareRun(g) {
-    if (!g || !g.animate) return;
-    if (g.__a) { try { g.__a.cancel(); } catch (e) {} }
-    try {
-      g.__a = g.animate([
-        { transform: 'translate3d(-55%,0,0)' },
-        { transform: 'translate3d(55%,0,0)' }
-      ], { duration: 9000, delay: 1000, iterations: 1,
-           easing: 'ease-in-out', fill: 'both' });
-    } catch (e) { g.__a = null; }
   }
 
   function ensureLayers(art) {
     var stage = art.parentNode;
     if (!stage || !stage.children) return;
     var k = kids(stage);
-
-    if (!k.glare) {
-      var g = document.createElement('div');
-      g.className = 'sg-glare';
-      g.style.cssText = 'inset:-20% -50%;background:' + GLARE_BG;
-      stage.appendChild(g);
-      glareRun(g);
-    } else {
-      glareRun(k.glare);
-    }
 
     if (!k.dust) {
       var d = document.createElement('div');
