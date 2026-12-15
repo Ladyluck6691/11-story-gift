@@ -1,10 +1,11 @@
-/* v9: same transition as v8 (do not touch), effects fixed.
+/* v10: same transition as v9 (do not touch). Only the glare band changed:
+   it is now wide and soft and takes ~9 s to cross, instead of a quick streak.
    - ZOOM: restarted on every frame, and also started for the very first
      picture, which arrives before this script attaches. Driven through
      WAAPI on the element, so the class churn in app.js cannot break it.
      A zoom restart is not a flash: it carries no blur and no brightness.
-   - GLARE: the light band. Brought back as its own layer inside .stage,
-     under the captions, sweeping every 12 s. Lives outside the art element,
+   - GLARE: the light band. Own layer inside .stage, under the captions,
+     drifting across once every 16 s. Lives outside the art element,
      so app.js cannot restart it.
    - DUST: brought back as its own layer too, drifting and fading like
      before, instead of one flat picture.
@@ -81,8 +82,8 @@
   }
 
   /* ---- light band + sparkle, own layers inside .stage ---- */
-  var GLARE_BG = 'linear-gradient(105deg, rgba(255,255,255,0) 42%, ' +
-                 'rgba(255,236,205,.20) 50%, rgba(255,255,255,0) 58%)';
+  var GLARE_BG = 'linear-gradient(105deg, rgba(255,255,255,0) 26%, ' +
+                 'rgba(255,238,210,.15) 50%, rgba(255,255,255,0) 74%)';
 
   var DUST_BG =
     'radial-gradient(circle 1.2px at 20% 78%, rgba(255,236,205,.55), rgba(255,236,205,0) 60%),' +
@@ -114,11 +115,11 @@
       stage.appendChild(g);
       try {
         g.animate([
-          { transform: 'translate3d(-135%,0,0)' },
-          { transform: 'translate3d(-135%,0,0)', offset: 0.28 },
-          { transform: 'translate3d(135%,0,0)',  offset: 0.62 },
-          { transform: 'translate3d(135%,0,0)'  }
-        ], { duration: 12000, iterations: Infinity, easing: 'ease-in-out' });
+          { transform: 'translate3d(-30%,0,0)' },
+          { transform: 'translate3d(-30%,0,0)', offset: 0.06 },
+          { transform: 'translate3d(30%,0,0)',  offset: 0.62 },
+          { transform: 'translate3d(30%,0,0)'  }
+        ], { duration: 16000, iterations: Infinity, easing: 'ease-in-out' });
       } catch (e) {}
     }
 
