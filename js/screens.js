@@ -641,8 +641,7 @@
       { label: 'Получатель', value: (SG.state.name || '—') +
           (SG.state.gender ? (SG.state.gender === 'f' ? ' · девочка' : ' · мальчик') : ''), go: 'name' },
       { label: 'От кого', value: SG.state.sender || 'Не указано', go: 'details' },
-      { label: 'Поздравление', value: SG.state.greetingCustom ? 'Свои слова' : 'Готовый текст — ' + SG.greeting.toneLabel().toLowerCase(), go: 'greeting' },
-      { label: 'Фото', value: SG.state.photo ? 'Добавлено' : 'Без фото', go: 'photo' }
+      { label: 'Поздравление', value: SG.state.greetingCustom ? 'Свои слова' : 'Готовый текст — ' + SG.greeting.toneLabel().toLowerCase(), go: 'greeting' }
     ];
 
     const el = SG.h(
