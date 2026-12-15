@@ -489,9 +489,6 @@
       const hint = el.querySelector('#demo-hint');
       if (hint) hint.classList.add('is-done');
       if (skipBtn) skipBtn.hidden = true;
-      /* Демо доиграло: кадр уменьшается, снизу появляется карточка с кнопками.
-         Стили — в css/styles.css, раздел «Демо во весь экран». */
-      el.classList.add('is-ended');
 
       const name = (SG.state.name || '').trim();
 
@@ -533,7 +530,6 @@
 
     function startDemo() {
       stage.innerHTML = '';
-      el.classList.remove('is-ended');
       player = SG.player.create(stage, {
         story: DEMO,
         vars: { name: cap(SG.state.name || 'друг') },

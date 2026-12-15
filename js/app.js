@@ -109,11 +109,9 @@
     const inst = factory(params || {});
     const node = inst.el;
     node.classList.add('screen');
-    /* Сказку и демо показываем во весь экран: стили в css/styles.css ищут
-       эти классы на body. На всех остальных экранах они снимаются. */
-    const isDemo = screenId === 'demo';
-    document.body.classList.toggle('is-play', screenId === 'play' || isDemo);
-    document.body.classList.toggle('is-demo', isDemo);
+    /* Сказку показываем во весь экран: стили в css/styles.css ищут этот класс
+       на body. На всех остальных экранах он снимается. */
+    document.body.classList.toggle('is-play', screenId === 'play');
 
     const appEl = document.getElementById('app');
     const olds = Array.prototype.slice.call(appEl.children);
@@ -475,14 +473,7 @@
       return {
         advance: advance,
         start: function () { muStart(); enter(nodeId); raf = requestAnimationFrame(tick); },
-        /* Выход из сказки или демо — любым путём: кнопкой, стрелкой «назад»
-           или досрочным «Пропустить». Гасим и озвучку, и фоновую музыку:
-           раньше музыка оставалась играть, если выйти не досмотрев. */
-        destroy: function () {
-          if (raf) cancelAnimationFrame(raf);
-          auStop();
-          if (window.muStop) window.muStop();
-        },
+        destroy: function () { if (raf) cancelAnimationFrame(raf); auStop(); },
         isPaused: function () { return paused; }
       };
     }
