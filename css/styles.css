@@ -1434,3 +1434,64 @@ body:not(.is-play):not(.is-demo) .screen .greet-card__from {
   font-size: 12px;
   margin: 3px 0 0;
 }
+
+/* ==================================================================
+   Полный текст виден: превью целиком, поле — с прокруткой (15.12.2026)
+
+   В прошлой сборке я обрезала текст в карточке-превью двумя строками
+   ради того, чтобы всё влезло на экран. От этого текст стало не
+   прочитать — ни целиком, ни прокруткой. Возвращаю как надо:
+
+   • карточка-превью показывает текст полностью, без обрезки;
+   • поле поздравления прокручивается внутри себя — длинный текст
+     можно пролистать целиком, не трогая страницу;
+   • страница снова прокручивается, если содержимое выше экрана.
+   ================================================================== */
+
+/* ---- превью: убираем обрезку, текст виден весь ---- */
+body:not(.is-play):not(.is-demo) .screen .greet-card__body {
+  display: block;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: unset;
+  overflow: visible;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* ---- поле поздравления: прокрутка внутри поля ---- */
+body:not(.is-play):not(.is-demo) .screen .field--area textarea {
+  min-height: 96px;
+  height: 96px;
+  line-height: 1.4;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* на узком экране поле чуть выше — текст читается легче */
+@media (max-width: 380px) {
+  body:not(.is-play):not(.is-demo) .screen .field--area textarea {
+    min-height: 104px;
+    height: 104px;
+  }
+}
+
+/* ---- страница снова прокручивается, когда содержимое не влезает ---- */
+body:not(.is-play):not(.is-demo) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body:not(.is-play):not(.is-demo) .app {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+/* экран больше не подгоняется под высоту: пусть растёт по содержимому,
+   а центровка остаётся только когда места действительно хватает */
+body:not(.is-play):not(.is-demo) .screen {
+  min-height: auto;
+}
