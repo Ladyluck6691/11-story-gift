@@ -1157,3 +1157,108 @@ body:not(.is-play):not(.is-demo) .screen > h1 {
 body:not(.is-play):not(.is-demo) .screen > p.muted {
   margin: 0 0 16px;
 }
+
+/* ==================================================================
+   Сжатие отступов на экранах сайта (правка от 15.12.2026)
+
+   Ничего не удалено и не переписано: весь текст, все плашки, порядок
+   блоков прежние. Изменены только размеры отступов, полей и шрифтов
+   внутри экрана — чтобы шаг «Пожелание» влезал в экран телефона.
+
+   Демо и сказку не трогаем: селекторы с :not(.is-play):not(.is-demo).
+   ================================================================== */
+
+/* один ритм вместо разных полей у каждого блока */
+body:not(.is-play):not(.is-demo) .screen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+body:not(.is-play):not(.is-demo) .screen > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+/* пустые распорки между блоками больше не нужны — зазор даёт gap */
+body:not(.is-play):not(.is-demo) .screen > .spacer { display: none; }
+
+/* заголовок и подзаголовок */
+body:not(.is-play):not(.is-demo) .screen > h1 {
+  font-size: 23px;
+  line-height: 1.18;
+  margin: 0;
+}
+body:not(.is-play):not(.is-demo) .screen > p.muted {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0;
+}
+body:not(.is-play):not(.is-demo) .screen > p.muted.small {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* шапка шага */
+body:not(.is-play):not(.is-demo) .screen > .topbar { margin-bottom: 0; }
+
+/* карточки */
+body:not(.is-play):not(.is-demo) .screen > .card {
+  padding: 13px;
+  margin: 0;
+}
+
+/* поля ввода */
+body:not(.is-play):not(.is-demo) .screen .field { margin: 0; }
+body:not(.is-play):not(.is-demo) .screen .field > span { margin-bottom: 4px; }
+body:not(.is-play):not(.is-demo) .screen .field--plain { margin: 0; }
+body:not(.is-play):not(.is-demo) .screen .field--plain > .muted { margin-top: 4px; }
+
+/* поле поздравления: текст прежний, видимая высота меньше */
+body:not(.is-play):not(.is-demo) .screen .field--area { margin: 0; }
+body:not(.is-play):not(.is-demo) .screen .field--area textarea {
+  min-height: 92px;
+  height: 92px;
+  padding: 10px 14px;
+  resize: none;
+}
+
+/* чипы тона */
+body:not(.is-play):not(.is-demo) .screen .chips { gap: 7px; }
+body:not(.is-play):not(.is-demo) .screen .chips--tones { margin-bottom: 0; }
+body:not(.is-play):not(.is-demo) .screen .chip { min-height: 40px; padding: 0 13px; }
+
+/* строка «счётчик / готовый текст» */
+body:not(.is-play):not(.is-demo) .screen .greet-meta {
+  margin: 0;
+  min-height: 20px;
+}
+body:not(.is-play):not(.is-demo) .screen .greet-meta .linkbtn {
+  min-height: 30px;
+  padding: 2px 0;
+}
+
+/* карточка-превью: всё содержимое на месте, только плотнее */
+body:not(.is-play):not(.is-demo) .screen .greet-card { margin: 0; }
+body:not(.is-play):not(.is-demo) .screen .greet-card__inner { padding: 12px 14px; }
+body:not(.is-play):not(.is-demo) .screen .greet-card__label { margin-bottom: 4px; }
+body:not(.is-play):not(.is-demo) .screen .greet-card__title {
+  font-size: 19px;
+  line-height: 1.2;
+  margin: 0 0 5px;
+}
+body:not(.is-play):not(.is-demo) .screen .greet-card__body {
+  font-size: 14.5px;
+  line-height: 1.4;
+  margin: 0 0 5px;
+}
+body:not(.is-play):not(.is-demo) .screen .greet-card__wish {
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 0;
+}
+body:not(.is-play):not(.is-demo) .screen .greet-card__from { margin: 4px 0 0; }
+
+/* кнопка внизу чуть ниже — под ней остаётся место на полоску жестов */
+body:not(.is-play):not(.is-demo) .app {
+  padding-bottom: calc(92px + var(--safe-bottom) + var(--tg-bottom));
+}
+body:not(.is-play):not(.is-demo) .btn--dock { min-height: 48px; }
