@@ -481,6 +481,19 @@
 
     function continueOrder() {
       if (isEditing() && saveAndReturn()) return;
+      if (mode === 'order') { SG.app.go('tariffs'); return; }
+      SG.app.go('name');
+    }
+
+    function showEnd() {
+      const hint = el.querySelector('#demo-hint');
+      if (hint) hint.classList.add('is-done');
+      if (skipBtn) skipBtn.hidden = true;
+      /* Демо доиграло: кадр сжимается, снизу карточка с кнопками. */
+      el.classList.add('is-ended');
+
+      const name = (SG.state.name || '').trim();
+
       /* Карточка одна и та же на обоих экранах. Отличается только последняя
          фраза — она про тариф и нужна лишь в заказе — и кнопка внизу. */
       const endText = 'Это фрагмент сказки. Здесь было два выбора. ' +
