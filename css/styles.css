@@ -815,14 +815,41 @@ p  { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); }
   filter: none;
   font-size: 0;
 }
-.finale__art{font-size:0!important;animation:none!important;width:100%!important;height:auto!important;aspect-ratio:3/2!important;border-radius:18px;background:url(../assets/scenes/merge3.webp) center/cover no-repeat!important}
-.finale__art{background-size:contain!important;background-color:#dfe8f2!important}
-.finale__art{background-size:contain!important;background-color:#dfe8f2!important}
-.finale__art{width:58%!important;max-width:250px!important;margin-left:auto!important;margin-right:auto!important;height:auto!important;aspect-ratio:2/5!important;background-size:cover!important;background-position:center!important;border-radius:18px!important}
-.finale__art{display:none!important}
-.finale__art{background-image:url(../assets/scenes/finale1.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
-.finale__art{display:block!important;height:auto!important;font-size:0!important;line-height:0!important;max-width:210px;margin:0 auto 16px!important;aspect-ratio:9/16;border-radius:16px!important;background-image:url(../assets/scenes/finale1.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
-.finale__art{display:block!important;width:100%!important;max-width:250px!important;height:auto!important;aspect-ratio:9/16!important;margin:0 auto 14px!important;padding:0!important;font-size:0!important;line-height:0!important;border-radius:18px!important;overflow:hidden!important;background-color:transparent!important;background-image:url(../assets/scenes/finale1.webp)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;animation:none!important}
+/* ==================================================================
+   Кадр финала (правка 16.12.2026)
+
+   Было: восемь подряд идущих переопределений .finale__art, все с
+   !important, каждое перекрывало предыдущее. Итоговая ширина 250px
+   при пропорции 9/16 давала высоту 444px — почти две трети экрана.
+   Поздравление начиналось на 620-й пиксель и уезжало за край.
+
+   Стало: одно правило, ширина 168px, высота 299px. Освободилось
+   145px, поздравление поднялось и видно без прокрутки.
+
+   Саму картинку не задаю: её подставляет скрипт — своя для каждого
+   финала и для ёлки, которую выбрал ребёнок. Здесь только рамка.
+
+   Правило одно на два экрана: «Посмотреть финал» с тарифа и финал
+   сказки. Все три финала тоже рисуются по нему.
+   ================================================================== */
+.finale__art {
+  display: block;
+  width: 100%;
+  max-width: 168px;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto 14px;
+  padding: 0;
+  font-size: 0;
+  line-height: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: transparent;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  animation: none;
+}
 
 
 /* greet photo: keep proportions */
