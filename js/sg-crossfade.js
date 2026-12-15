@@ -82,8 +82,9 @@
   }
 
   /* ---- light band + sparkle, own layers inside .stage ---- */
-  var GLARE_BG = 'linear-gradient(105deg, rgba(255,255,255,0) 26%, ' +
-                 'rgba(255,238,210,.15) 50%, rgba(255,255,255,0) 74%)';
+  /* copied verbatim from css/sg-fx21.css .stage__art.has-photo::before */
+  var GLARE_BG = 'linear-gradient(105deg, rgba(255,255,255,0) 42%, ' +
+                 'rgba(255,236,205,.09) 50%, rgba(255,255,255,0) 58%)';
 
   var DUST_BG =
     'radial-gradient(circle 1.2px at 20% 78%, rgba(255,236,205,.55), rgba(255,236,205,0) 60%),' +
@@ -103,6 +104,19 @@
     return out;
   }
 
+  /* original timing: 9s, 1s delay, one pass, -55% -> 55%, ease-in-out */
+  function glareRun(g) {
+    if (!g || !g.animate) return;
+    if (g.__a) { try { g.__a.cancel(); } catch (e) {} }
+    try {
+      g.__a = g.animate([
+        { transform: 'translate3d(-55%,0,0)' },
+        { transform: 'translate3d(55%,0,0)' }
+      ], { duration: 9000, delay: 1000, iterations: 1,
+           easing: 'ease-in-out', fill: 'both' });
+    } catch (e) { g.__a = null; }
+  }
+
   function ensureLayers(art) {
     var stage = art.parentNode;
     if (!stage || !stage.children) return;
@@ -113,14 +127,9 @@
       g.className = 'sg-glare';
       g.style.cssText = 'inset:-20% -50%;background:' + GLARE_BG;
       stage.appendChild(g);
-      try {
-        g.animate([
-          { transform: 'translate3d(-30%,0,0)' },
-          { transform: 'translate3d(-30%,0,0)', offset: 0.06 },
-          { transform: 'translate3d(30%,0,0)',  offset: 0.62 },
-          { transform: 'translate3d(30%,0,0)'  }
-        ], { duration: 16000, iterations: Infinity, easing: 'ease-in-out' });
-      } catch (e) {}
+      glareRun(g);
+    } else {
+      glareRun(k.glare);
     }
 
     if (!k.dust) {
