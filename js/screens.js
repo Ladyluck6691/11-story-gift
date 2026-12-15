@@ -87,10 +87,24 @@
 
   /* mod = 'quiet' — для экранов-«витрин», где шапка не должна спорить с содержимым:
      маленькая стрелка без плашки и подпись разреженным капсом по центру. */
+  /* Толстая стрелка «назад» (правка 16.12.2026).
+
+     Раньше здесь стоял текстовый символ-стрелка. Он всегда тонкий:
+     толщина штриха задана в самом шрифте, и font-weight её почти не
+     меняет — поэтому стрелка выглядела бледной при любом размере.
+     Рисуем SVG, где толщину задаём сами. currentColor — чтобы цвет
+     брался из CSS. */
+  function backIcon() {
+    return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" ' +
+      'stroke="currentColor" stroke-width="2.6" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>';
+  }
+
   function topbar(title, mod) {
     const el = SG.h(
       '<header class="topbar' + (mod ? ' topbar--' + mod : '') + '">' +
-        '<button class="icon-btn" type="button" data-back aria-label="Назад">←</button>' +
+        '<button class="icon-btn" type="button" data-back aria-label="Назад">' + backIcon() + '</button>' +
         '<span class="topbar__title">' + title + '</span>' +
       '</header>'
     );
@@ -711,7 +725,31 @@
 
   /* ================= S12. Готово: ссылка ================= */
   SG.screens.success = function () {
-    const link = 'storygift.ru/g/' + SG.state.token;
+    /* Ссылка на подарок (правка 16.12.2026).
+
+       Раньше здесь стоял выдуманный домен и токен: ссылка вела в никуда.
+
+       Теперь адрес собирается из текущего location. На GitHub Pages это
+       ladyluck6691.github.io/11-story-gift/, на своём домене — он же.
+       При переезде на красивый адрес менять код не нужно: ссылка сама
+       станет вида skazka.ru/?gift=1&name=Оля.
+
+       Параметры те же, что читает boot() в app.js: gift, name, from,
+       gender. Пол важен — от него зависят окончания в сказке
+       («шагнул» / «шагнула»). Токен уходит параметром id: сейчас он не
+       используется, но пригодится, когда появится учёт заказов. */
+    function giftLink() {
+      var base = location.protocol + '//' + location.host +
+        location.pathname.replace(/index\.html?$/i, '');
+      var q = ['gift=1'];
+      if (SG.state.name) q.push('name=' + encodeURIComponent(SG.state.name));
+      if (SG.state.sender) q.push('from=' + encodeURIComponent(SG.state.sender));
+      if (SG.state.gender) q.push('gender=' + encodeURIComponent(SG.state.gender));
+      if (SG.state.token) q.push('id=' + encodeURIComponent(SG.state.token));
+      return base + '?' + q.join('&');
+    }
+
+    const link = giftLink();
     const el = SG.h(
       '<section>' +
         topbar('Заказ').outerHTML +
@@ -720,30 +758,36 @@
           '<p>Ссылка работает в любом браузере — Telegram не обязателен.</p>' +
         '</div>' +
         greetCard({ name: cap(SG.state.name || 'друг'), sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
-        '<div class="link-box" id="link-box">' + link + '</div>' +
-        '<div class="spacer"></div>' +
+        '<div class="link-box" id="link-box">' + esc(link) + '</div>' +
+        /* Три уровня важности вместо четырёх одинаковых полос:
+           главное действие, два вспомогательных в ряд, тихая ссылка. */
+        '<div class="done-actions">' +
+          '<button class="btn secondary compact" type="button" data-copy>Скопировать</button>' +
+          '<button class="btn secondary compact" type="button" data-open>Открыть сказку</button>' +
+        '</div>' +
+        '<button class="linkbtn" type="button" data-again>Создать ещё одну</button>' +
+        '<div class="done-tail"></div>' +
         '<button class="btn btn--dock" type="button" data-share>Поделиться</button>' +
-        '<div class="spacer"></div>' +
-        '<button class="btn secondary" type="button" data-copy>Скопировать ссылку</button>' +
-        '<div class="spacer"></div>' +
-        '<button class="btn secondary" type="button" data-open>Открыть сказку</button>' +
-        '<div class="spacer"></div>' +
-        '<button class="btn gold" type="button" data-again>Создать ещё одну</button>' +
       '</section>'
     );
 
     el.querySelector('[data-copy]').addEventListener('click', function () {
-      SG.platform.copy('https://' + link).then(function (ok) {
+      SG.platform.copy(link).then(function (ok) {
         SG.toast(ok ? 'Ссылка скопирована' : 'Скопируйте вручную: ' + link);
       });
     });
 
     el.querySelector('[data-share]').addEventListener('click', function () {
-      const text = tpl(TEXT.shareText, { name: SG.state.name });
+      /* Текст для пересылки. Раньше стоял шаблон про квест —
+         «прошёл новогодний квест, попробуй и ты». Для подарка неверно:
+         мама не зовёт ребёнка в квест, она дарит сказку. */
+      const text = (SG.state.sender ? SG.state.sender + ' дарит' : 'Тебе подарок') +
+        (SG.state.name ? ' — ' + cap(SG.state.name) + '!' : '!') +
+        ' Новогодняя сказка, где всё зависит от твоего выбора.';
       if (navigator.share) {
-        navigator.share({ title: 'Подарок с сюжетом', text: text, url: 'https://' + link }).catch(function () {});
+        navigator.share({ title: 'Подарок с сюжетом', text: text, url: link }).catch(function () {});
       } else {
-        SG.platform.copy(text + ' https://' + link).then(function () {
+        SG.platform.copy(text + ' ' + link).then(function () {
           SG.toast('Текст и ссылка скопированы');
         });
       }
@@ -931,7 +975,7 @@
       });
       var sgBack = document.createElement('button');
       sgBack.type = 'button';
-      sgBack.textContent = '\u2190';
+      sgBack.innerHTML = backIcon();
       sgBack.setAttribute('aria-label', 'Назад');
       sgBack.className = 'sg-back';
       sgBack.addEventListener('click', function () { exitGift(); });
