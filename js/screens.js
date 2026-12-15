@@ -758,24 +758,36 @@
           '<p>Ссылка работает в любом браузере — Telegram не обязателен.</p>' +
         '</div>' +
         greetCard({ name: cap(SG.state.name || 'друг'), sender: SG.state.sender || '', gender: SG.state.gender || '', cls: 'is-compact' }) +
-        '<div class="link-box" id="link-box">' + esc(link) + '</div>' +
-        /* Три уровня важности вместо четырёх одинаковых полос:
-           главное действие, два вспомогательных в ряд, тихая ссылка. */
+        /* Плашка со ссылкой (правка 16.12.2026).
+
+           Была декоративной: показывала все сто символов адреса, занять
+           четыре строки, и ничего не делала при нажатии. Теперь это
+           кнопка: одна строка с многоточием, нажатие копирует. Нужна как
+           запасной путь — если браузер заблокирует буфер обмена, ссылку
+           можно взять отсюда. */
+        '<button class="link-box link-box--tap" type="button" data-copy-link ' +
+          'aria-label="Скопировать ссылку">' + esc(link) + '</button>' +
+        /* Кнопки в столбик, а не в ряд: «Скопировать ссылку» в половину
+           ширины не влезает — 167px против 154 доступных. */
         '<div class="done-actions">' +
-          '<button class="btn secondary compact" type="button" data-copy>Скопировать</button>' +
+          '<button class="btn secondary compact" type="button" data-copy>Скопировать ссылку</button>' +
           '<button class="btn secondary compact" type="button" data-open>Открыть сказку</button>' +
         '</div>' +
-        '<button class="linkbtn" type="button" data-again>Создать ещё одну</button>' +
+        '<button class="linkbtn" type="button" data-again>Создать ещё одну сказку</button>' +
         '<div class="done-tail"></div>' +
         '<button class="btn btn--dock" type="button" data-share>Поделиться</button>' +
       '</section>'
     );
 
-    el.querySelector('[data-copy]').addEventListener('click', function () {
+    function copyLink() {
       SG.platform.copy(link).then(function (ok) {
         SG.toast(ok ? 'Ссылка скопирована' : 'Скопируйте вручную: ' + link);
       });
-    });
+    }
+
+    el.querySelector('[data-copy]').addEventListener('click', copyLink);
+    /* Плашка со ссылкой тоже копирует — иначе она была бы просто украшением */
+    el.querySelector('[data-copy-link]').addEventListener('click', copyLink);
 
     el.querySelector('[data-share]').addEventListener('click', function () {
       /* Текст для пересылки. Раньше стоял шаблон про квест —

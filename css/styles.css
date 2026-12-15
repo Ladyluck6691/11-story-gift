@@ -1792,3 +1792,49 @@ body.is-demo .screen.is-ended #demo-stage .stage__art.has-photo {
   color: var(--text);
   opacity: .72;
 }
+
+/* ==================================================================
+   Экран «Подарок готов» — уточнение (правка 16.12.2026)
+
+   1) Кнопки в столбик. «Скопировать ссылку» в половину ширины не
+      влезает: при 14px текст занимает 167px, а доступно 154px на
+      обычном телефоне и 139px на маленьком. Ужимать шрифт до 12px
+      пришлось бы ради экономии, которой не видно — поэтому полная
+      ширина и нормальный кегль.
+
+   2) Плашка со ссылкой стала кнопкой: одна строка с многоточием.
+      Сто символов адреса больше не занимают четыре строки.
+   ================================================================== */
+
+.done-actions {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.btn.compact {
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
+/* Ссылка-кнопка: одна строка, многоточие в конце */
+.link-box--tap {
+  display: block;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 11px 14px;
+  border: 1px dashed var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.link-box--tap:active { background: var(--surface); }
