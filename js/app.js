@@ -283,7 +283,7 @@
       }
 
       /* ---- Озвучка ---- */
-      var AU = { el: null, sub: "" };
+      var AU = { el: null, sub: "", cache: {} };
       function finDur(id) {
         var m = window.AUDIO_LEN || {};
         return m[id] || 7;
@@ -302,11 +302,38 @@
         var female = /^(f|\u0436|female|\u0434\u0435\u0432\u043e\u0447\u043a\u0430|\u0434)$/i.test(g);
         return (entry.m || entry.f || "");
       }
+      /* Один адрес на весь файл. */
+      function auUrl(name) { return "assets/audio/" + name + "?v=8"; }
+
+      /* Скачать файл заранее, пока звучит предыдущая реплика.
+         Обрыв был не из-за длины кадра: файл создавался в момент, когда
+         реплика должна зазвучать, и первые полсекунды уходили на загрузку. */
+      function auPreload(name) {
+        if (!name) return;
+        if (AU.cache[name]) return;
+        try {
+          var a = new Audio(auUrl(name));
+          a.preload = "auto";
+          AU.cache[name] = a;
+        } catch (e) {}
+      }
+
+      /* Прогрев всего кадра: 1-4 файла, 50-250 КБ. */
+      function auWarm(id) {
+        if (!id) return;
+        var list = (window.AUDIO_MAP || {})[id];
+        if (!list && window.DEMO_AUDIO && window.AUDIO_MAP && window.DEMO_AUDIO[id]) list = window.AUDIO_MAP[window.DEMO_AUDIO[id]];
+        if (!list) return;
+        for (var i = 0; i < list.length; i++) auPreload(auPick(list[i]));
+      }
+
       function auPlay(name) {
         if (!name) return;
         try {
           try { if (AU.el) { AU.el.pause(); AU.el.currentTime = 0; } } catch (e0) {}
-          var a = new Audio("assets/audio/" + name + "?v=8");
+          var a = AU.cache[name];
+          if (!a) { a = new Audio(auUrl(name)); a.preload = "auto"; AU.cache[name] = a; }
+          try { a.currentTime = 0; } catch (e1) {}
           console.log("[audio] file=" + name + " caller=" + ((new Error().stack.split("\n")[2] || "").trim()));
           a.preload = "auto";
           AU.el = a;
@@ -332,7 +359,10 @@
           if (AU.el) { try { AU.el.pause(); } catch (e) {} AU.el = null; }
           var list = (window.AUDIO_MAP || {})[nodeId];
           if (!list && window.DEMO_AUDIO && window.DEMO_AUDIO[nodeId]) { list = window.AUDIO_MAP[window.DEMO_AUDIO[nodeId]]; }
-          if (idx >= 0 && list && list[idx]) auPlay(auPick(list[idx]));
+          if (idx >= 0 && list && list[idx]) {
+            auPlay(auPick(list[idx]));
+            if (list[idx + 1]) auPreload(auPick(list[idx + 1]));
+          }
         }
       }
 
@@ -398,6 +428,7 @@
             kind: 'finale'
           });
           nodeId = fid;
+          auWarm(fid);
           return;
         }
         if (story.choices && story.choices[id]) {
@@ -413,6 +444,7 @@
         if (!story.scenes[id]) return finish(null);
         setScene(story.scenes[id]);
         nodeId = id;
+        auWarm(id);
       }
 
       function finish(finaleId) {

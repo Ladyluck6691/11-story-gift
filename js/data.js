@@ -172,7 +172,7 @@ const QUEST = {
     },
 
     merge1: { img: 'merge1',
-      art: '🎅', palette: 'aurora', pill: 'Встреча', duration: 23.8, nameCard: true,
+      art: '🎅', palette: 'aurora', pill: 'Встреча', duration: 25, nameCard: true,
       subs: [
         { t: 0.4, text: 'На лесной опушке тебя ждёт Дед Мороз. Он тепло улыбается.' },
         { t: 6.77, text: '«Здравствуй, мой юный друг! Как я рад тебя видеть!»' },
