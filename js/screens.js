@@ -772,12 +772,18 @@
         '<p class="muted small">около 3 мин · 3 выбора · 3 финала</p>' +
         (preview ? '<p class="preview-note">' + esc(childName) +
           ' откроет подарок и попадёт в сказку. Кнопка заработает после оплаты.</p>' : '') +
-        '<div class="spacer"></div>' +
-        (preview ? '<button class="linkbtn preview-finals-link" type="button" data-finale-preview>' +
-          'Посмотреть, чем закончится</button>' : '') +
-        '<div class="spacer"></div>' +
-        '<button class="btn btn--dock gold' + (preview ? ' is-locked' : '') +
-          '" type="button" data-open>' + (preview ? '🔒 Открыть' : 'Открыть') + '</button>' +
+        /* Вариант D. Работающая кнопка закреплена внизу, как на всех
+           остальных экранах. «Открыть» с замком стоит в тексте выше и
+           притушена: она ничего не открывает, поэтому не должна тянуть
+           палец на себя. Обычный путь ребёнка не меняется. */
+        (preview
+          ? '<button class="btn gold is-quiet" type="button" data-open>' +
+              '\uD83D\uDD12 Открыть</button>' +
+            '<div class="spacer"></div>' +
+            '<button class="btn btn--dock" type="button" data-finale-preview>' +
+              'Посмотреть финал</button>'
+          : '<div class="spacer"></div>' +
+            '<button class="btn btn--dock gold" type="button" data-open>Открыть</button>') +
       '</section>'
     );
 
