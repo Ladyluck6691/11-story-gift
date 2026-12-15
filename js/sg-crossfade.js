@@ -1,38 +1,32 @@
-/* v8: all effects back, no flash.
-   - NAPLYV: new frame fades in on top of the previous one (450 ms).
-     The old frame sits underneath the whole time, so there is never a blank
-     frame and never a bright duplicate: blur (sgWarm) stays removed.
-   - ZOOM: slow ken-burns, driven through WAAPI on the element itself, so the
-     class remove/add in app.js cannot restart it -> no flash.
-   - DUST: static sparkle, never restarts.
-   - GLARE: off. This is the light band that read as a flash. Set
-     window.SG_GLARE = true before this file loads to bring it back,
-     or flip GLARE below to true.
-   - Every frame is decoded before it is shown; the previous one is held. */
+/* v9: same transition as v8 (do not touch), effects fixed.
+   - ZOOM: restarted on every frame, and also started for the very first
+     picture, which arrives before this script attaches. Driven through
+     WAAPI on the element, so the class churn in app.js cannot break it.
+     A zoom restart is not a flash: it carries no blur and no brightness.
+   - GLARE: the light band. Brought back as its own layer inside .stage,
+     under the captions, sweeping every 12 s. Lives outside the art element,
+     so app.js cannot restart it.
+   - DUST: brought back as its own layer too, drifting and fading like
+     before, instead of one flat picture.
+   - NAPLYV: unchanged, 450 ms, old frame underneath. */
 (function () {
   'use strict';
-
-  var GLARE = false;
-  if (window.SG_GLARE) GLARE = true;
 
   var FADE = 450;
   if (typeof window.SG_FADE === 'number') FADE = window.SG_FADE;
 
-  var css =
-    '.stage__art.has-photo{animation:none!important}' +
-    (GLARE
-      ? '.stage__art.has-photo::before{display:block!important;opacity:.5!important;' +
-        'animation:sgGlareV8 16s ease-in-out infinite!important}' +
-        '@keyframes sgGlareV8{from{transform:translate3d(-55%,0,0)}to{transform:translate3d(55%,0,0)}}'
-      : '.stage__art.has-photo::before{display:none!important;animation:none!important}') +
-    '.stage__art.has-photo::after{display:block!important;animation:none!important;' +
-      'opacity:.3!important;transform:none!important}' +
-    '.sg-ghost{position:absolute;inset:0;pointer-events:none;' +
-      'background-size:cover;background-position:center;background-repeat:no-repeat;' +
-      'will-change:opacity}';
+  var ZOOM_MS = 15000;
 
   var st = document.createElement('style');
-  st.textContent = css;
+  st.textContent =
+    '.stage__art.has-photo{animation:none!important}' +
+    '.stage__art.has-photo::before{display:none!important;animation:none!important}' +
+    '.stage__art.has-photo::after{display:none!important;animation:none!important}' +
+    '.sg-ghost{position:absolute;inset:0;pointer-events:none;' +
+      'background-size:cover;background-position:center;background-repeat:no-repeat;' +
+      'will-change:opacity}' +
+    '.sg-glare,.sg-dust{position:absolute;pointer-events:none;z-index:1;' +
+      'mix-blend-mode:screen;will-change:transform,opacity}';
   (document.head || document.documentElement).appendChild(st);
 
   /* ---- preload, keeping references alive ---- */
@@ -73,17 +67,76 @@
   }
   pump();
 
-  /* ---- zoom on the element, immune to class churn ---- */
-  function zoomOn(art) {
-    if (!art.animate || art.__sgZoom) return;
-    art.__sgZoom = 1;
+  /* ---- zoom ---- */
+  function zoomStart(art) {
+    if (!art.animate) return;
+    if (art.__sgZoomAnim) { try { art.__sgZoomAnim.cancel(); } catch (e) {} }
     try {
-      art.animate([
+      art.__sgZoomAnim = art.animate([
         { transform: 'scale(1.03) translate3d(0, 1%, 0)' },
         { transform: 'scale(1.06) translate3d(-0.22%, -0.15%, 0)', offset: 0.5 },
         { transform: 'scale(1.10) translate3d(0, -1.6%, 0)' }
-      ], { duration: 15000, iterations: Infinity, direction: 'alternate', easing: 'linear' });
-    } catch (e) { art.__sgZoom = 0; }
+      ], { duration: ZOOM_MS, iterations: Infinity, direction: 'alternate', easing: 'linear' });
+    } catch (e) { art.__sgZoomAnim = null; }
+  }
+
+  /* ---- light band + sparkle, own layers inside .stage ---- */
+  var GLARE_BG = 'linear-gradient(105deg, rgba(255,255,255,0) 42%, ' +
+                 'rgba(255,236,205,.20) 50%, rgba(255,255,255,0) 58%)';
+
+  var DUST_BG =
+    'radial-gradient(circle 1.2px at 20% 78%, rgba(255,236,205,.55), rgba(255,236,205,0) 60%),' +
+    'radial-gradient(circle 1px at 68% 61%, rgba(255,240,215,.42), rgba(255,240,215,0) 60%),' +
+    'radial-gradient(circle 1.6px at 42% 34%, rgba(255,230,195,.34), rgba(255,230,195,0) 60%),' +
+    'radial-gradient(circle .9px at 82% 23%, rgba(255,245,225,.40), rgba(255,245,225,0) 60%),' +
+    'radial-gradient(circle 1.1px at 8% 47%, rgba(255,232,200,.30), rgba(255,232,200,0) 60%)';
+
+  function kids(stage) {
+    var out = { glare: null, dust: null };
+    var n = stage.children;
+    for (var i = 0; i < n.length; i++) {
+      var c = n[i];
+      if (c.className === 'sg-glare') out.glare = c;
+      else if (c.className === 'sg-dust') out.dust = c;
+    }
+    return out;
+  }
+
+  function ensureLayers(art) {
+    var stage = art.parentNode;
+    if (!stage || !stage.children) return;
+    var k = kids(stage);
+
+    if (!k.glare) {
+      var g = document.createElement('div');
+      g.className = 'sg-glare';
+      g.style.cssText = 'inset:-20% -50%;background:' + GLARE_BG;
+      stage.appendChild(g);
+      try {
+        g.animate([
+          { transform: 'translate3d(-135%,0,0)' },
+          { transform: 'translate3d(-135%,0,0)', offset: 0.28 },
+          { transform: 'translate3d(135%,0,0)',  offset: 0.62 },
+          { transform: 'translate3d(135%,0,0)'  }
+        ], { duration: 12000, iterations: Infinity, easing: 'ease-in-out' });
+      } catch (e) {}
+    }
+
+    if (!k.dust) {
+      var d = document.createElement('div');
+      d.className = 'sg-dust';
+      d.style.cssText = 'inset:0;background-image:' + DUST_BG +
+        ';background-repeat:no-repeat';
+      stage.appendChild(d);
+      try {
+        d.animate([
+          { opacity: 0,   transform: 'translate3d(0,6%,0)' },
+          { opacity: .85, offset: 0.25 },
+          { opacity: .50, offset: 0.70 },
+          { opacity: .18, transform: 'translate3d(-1.5%,-9%,0)' }
+        ], { duration: 14000, iterations: Infinity, easing: 'ease-in-out' });
+      } catch (e) {}
+    }
   }
 
   function urlOf(s) {
@@ -97,9 +150,6 @@
     while (gs.length) gs[0].parentNode.removeChild(gs[0]);
   }
 
-  /* old frame sits on top of art as a child, so it inherits the same zoom
-     transform and lines up exactly. Fails safe: if it cannot be created the
-     result is just a hard cut, never a blank or bright frame. */
   function fadeOld(art, oldUrl) {
     if (FADE <= 0 || !oldUrl || !art.animate) return;
     clearGhosts(art);
@@ -130,6 +180,10 @@
     var wanted = shown;
     var busy = false;
 
+    /* first picture may already be in place before this script runs */
+    ensureLayers(art);
+    if (shown) zoomStart(art);
+
     function setBg(u) {
       busy = true;
       art.style.backgroundImage = u ? 'url("' + u + '")' : '';
@@ -140,7 +194,8 @@
       var old = shown;
       setBg(u);
       shown = u;
-      zoomOn(art);
+      ensureLayers(art);
+      zoomStart(art);
       if (old && old !== u) fadeOld(art, old);
     }
 
