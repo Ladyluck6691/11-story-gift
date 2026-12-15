@@ -1495,3 +1495,65 @@ body:not(.is-play):not(.is-demo) .app {
 body:not(.is-play):not(.is-demo) .screen {
   min-height: auto;
 }
+
+/* ==================================================================
+   Прокрутка внутри обоих окон (правка от 15.12.2026)
+
+   Прошлый раз я записала прокрутку в правило, которое перебивали
+   более поздние строки: высота оставалась 80 px, а overflow терялся.
+   Отсюда «мёртвый» текст. Теперь правило последнее в файле и задаёт
+   всё явно.
+
+   Два окна, о которых речь:
+     1. поле «Поздравление» — длинный текст листается в поле;
+     2. карточка-превью «Так это увидит …» — текст листается в карточке.
+
+   Выравнивание оставляем по верху, как сейчас.
+   ================================================================== */
+
+/* ---- окно 1: поле поздравления ---- */
+body:not(.is-play):not(.is-demo) .screen .field--area textarea {
+  display: block;
+  height: 96px;
+  min-height: 96px;
+  max-height: 96px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  resize: none;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ---- окно 2: карточка-превью ---- */
+body:not(.is-play):not(.is-demo) .screen .greet-card__body {
+  display: block;
+  height: auto;
+  max-height: 84px;
+  min-height: 0;
+  margin: 0 0 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: unset;
+}
+
+/* на узком экране оба окна чуть выше — текст читается легче */
+@media (max-width: 380px) {
+  body:not(.is-play):not(.is-demo) .screen .field--area textarea {
+    height: 104px;
+    min-height: 104px;
+    max-height: 104px;
+  }
+  body:not(.is-play):not(.is-demo) .screen .greet-card__body {
+    max-height: 90px;
+  }
+}
