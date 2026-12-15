@@ -758,6 +758,11 @@
   /* ================= R0. Открытие подарка ================= */
   SG.screens.gift = function () {
     const sender = SG.state.sender || '';
+    /* В предпросмотре с тарифа кнопка не работает: оплата ещё не прошла.
+       Имя берём из того же поля, что и поздравление (SG.state.name),
+       поэтому «Оля откроет подарок…» совпадает с «С Новым годом, Оля!». */
+    const preview = !!SG.previewRun;
+    const childName = cap(SG.state.name) || 'Ребёнок';
     const el = SG.h(
       '<section class="gift-open">' +
         '<div class="snow">' + makeSnow(20) + '</div>' +
@@ -765,15 +770,28 @@
         '<h1>' + esc(cap(SG.state.name) || 'Друг') + ', тебе подарок</h1>' +
         (sender ? '<p class="muted">' + sender + '</p>' : '') +
         '<p class="muted small">около 3 мин · 3 выбора · 3 финала</p>' +
+        (preview ? '<p class="preview-note">' + esc(childName) +
+          ' откроет подарок и попадёт в сказку. Кнопка заработает после оплаты.</p>' : '') +
         '<div class="spacer"></div>' +
-        '<button class="btn btn--dock gold" type="button" data-open>Открыть</button>' +
+        (preview ? '<button class="linkbtn preview-finals-link" type="button" data-finale-preview>' +
+          'Посмотреть, чем закончится</button>' : '') +
+        '<div class="spacer"></div>' +
+        '<button class="btn btn--dock gold' + (preview ? ' is-locked' : '') +
+          '" type="button" data-open>' + (preview ? '🔒 Открыть' : 'Открыть') + '</button>' +
       '</section>'
     );
 
     el.querySelector('[data-open]').addEventListener('click', function () {
+      if (preview) { SG.toast('Откроется после оплаты'); return; }
       SG.platform.haptic('medium');
       SG.app.go('play');
     });
+    if (preview) {
+      el.classList.add('is-preview');
+      el.querySelector('[data-finale-preview]').addEventListener('click', function () {
+        SG.app.go('finalePreview');
+      });
+    }
 
     if (SG.previewRun) {
       el.insertAdjacentHTML('afterbegin',
@@ -785,6 +803,44 @@
     }
 
     return { el: el };
+  };
+
+  /* ============ R1b. Финал для предпросмотра (до оплаты) ============
+     Мама видит, чем заканчивается сказка и как выглядит её поздравление.
+     Кнопок «пройти другой путь» нет: они доступны только после оплаты. */
+  SG.screens.finalePreview = function () {
+    const vars = {
+      name: cap(SG.state.name || 'друг'),
+      sender: SG.state.sender || '', gender: SG.state.gender || ''
+    };
+    const all = (window.QUEST && QUEST.finales) || {};
+    const f = all.F1 || { title: '', text: '', wish: '' };
+    const total = Object.keys(all).length || 3;
+
+    const el = SG.h(
+      '<section>' +
+        '<button class="linkbtn" type="button" data-to-tariffs style="margin:0 0 12px">← К оформлению</button>' +
+        '<div class="finale">' +
+          '<div class="finale__art" style="background-image:url(\'assets/scenes/finale_help.webp\')!important"></div>' +
+          '<span class="badge">Финал 1 из ' + total + '</span>' +
+          '<h1>' + esc(tpl(f.title, vars)) + '</h1>' +
+          '<p class="finale__lead">' + esc(tpl(f.text, vars)) + '</p>' +
+          greetCard({ name: vars.name, sender: vars.sender, finaleId: 'F1', vars: vars, cls: 'is-finale' }) +
+          '<p class="preview-note">Так сказка заканчивается. Целиком она откроется после оплаты.</p>' +
+          '<div class="spacer"></div>' +
+          '<button class="btn" type="button" data-to-tariffs>Оформить подарок</button>' +
+        '</div>' +
+      '</section>'
+    );
+
+    el.querySelectorAll('[data-to-tariffs]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        SG.previewRun = false;
+        SG.app.go('tariffs');
+      });
+    });
+
+    return { el: el, back: true };
   };
 
   /* ================= R2–R5. Плеер квеста ================= */
