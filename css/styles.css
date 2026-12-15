@@ -1582,3 +1582,27 @@ body:not(.is-play):not(.is-demo) .screen .greet-card__body {
   width: 100%;
   height: min(54vh, 380px);
 }
+
+
+/* ==================================================================
+   Кадр после демо: картинка целиком, без обрезки (правка 15.12.2026)
+
+   При сжатии кадра картинка заполняла блок целиком и обрезалась сверху
+   и снизу — головы лошадей уходили за верхний край. Теперь она
+   вписывается по высоте целиком: видно и лошадей, и сани, и подарок.
+   Поля по бокам закрывает тот же ночной градиент, что и под картинкой.
+
+   Анимацию «наезда» выключаем: она увеличивает картинку на 3–10 %
+   и снова подрезала бы края.
+   ================================================================== */
+body.is-demo .screen.is-ended > #demo-stage {
+  height: 54dvh;
+  overflow: hidden;
+}
+body.is-demo .screen.is-ended #demo-stage .stage__art.has-photo {
+  background-size: contain;
+  background-position: center center;
+  background-repeat: no-repeat;
+  animation: none !important;
+  transform: none !important;
+}

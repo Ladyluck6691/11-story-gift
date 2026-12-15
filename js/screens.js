@@ -481,40 +481,23 @@
 
     function continueOrder() {
       if (isEditing() && saveAndReturn()) return;
-      if (mode === 'order') { SG.app.go('tariffs'); return; }
-      SG.app.go('name');
-    }
+      /* Карточка одна и та же на обоих экранах. Отличается только последняя
+         фраза — она про тариф и нужна лишь в заказе — и кнопка внизу. */
+      const endText = 'Это фрагмент сказки. Здесь было два выбора. ' +
+        'В настоящей сказке развилок больше, она идёт дольше и заканчивается своим финалом — ' +
+        'тем, который выберет ребёнок.';
+      const endTail = ' Дальше — тариф и оплата, ссылка придёт сразу после неё.';
 
-    function showEnd() {
-      const hint = el.querySelector('#demo-hint');
-      if (hint) hint.classList.add('is-done');
-      if (skipBtn) skipBtn.hidden = true;
-      /* Демо доиграло: кадр сжимается, снизу карточка с кнопками. */
-      el.classList.add('is-ended');
-
-      const name = (SG.state.name || '').trim();
-
-      if (mode === 'order') {
-        end.innerHTML =
-          '<div class="card note">' +
-            '<b>Сказка собрана</b>' +
-            '<p class="muted small">' + (name ? esc(name) + ', ' : '') +
-              'это фрагмент. Дальше — тариф и оплата, ссылка придёт сразу после неё.</p>' +
-          '</div>' +
-          '<button class="btn" type="button" data-continue>Продолжить — оформить</button>' +
-          '<div class="spacer"></div>' +
-          '<button class="linkbtn" type="button" data-again>Посмотреть ещё раз</button>';
-      } else {
-        end.innerHTML =
-          '<div class="card note">' +
-            '<b>Настоящая сказка длиннее</b>' +
-            '<p class="muted small">Здесь было два выбора. В настоящей сказке развилок больше, ' +
-              'она идёт дольше и заканчивается своим финалом — тем, который выберет ребёнок.</p>' +
-          '</div>' +
-          '<button class="btn" type="button" data-continue>Создать полную сказку</button>' +
-          '<div class="spacer"></div>' +
-          '<button class="linkbtn" type="button" data-again>Посмотреть ещё раз</button>';
-      }
+      end.innerHTML =
+        '<div class="card note">' +
+          '<b>Настоящая сказка длиннее</b>' +
+          '<p class="muted small">' + esc(endText + (mode === 'order' ? endTail : '')) + '</p>' +
+        '</div>' +
+        '<button class="btn" type="button" data-continue>' +
+          (mode === 'order' ? 'Продолжить — оформить' : 'Создать полную сказку') +
+        '</button>' +
+        '<div class="spacer"></div>' +
+        '<button class="linkbtn" type="button" data-again>Посмотреть ещё раз</button>';
 
       end.querySelector('[data-continue]').addEventListener('click', continueOrder);
       end.querySelector('[data-again]').addEventListener('click', function () {
