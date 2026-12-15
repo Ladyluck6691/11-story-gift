@@ -1262,3 +1262,61 @@ body:not(.is-play):not(.is-demo) .app {
   padding-bottom: calc(92px + var(--safe-bottom) + var(--tg-bottom));
 }
 body:not(.is-play):not(.is-demo) .btn--dock { min-height: 48px; }
+
+/* ==================================================================
+   Ровный ряд тонов и одинаковые поля у плашек (правка от 15.12.2026)
+
+   1) Три тона «Тёплое / Волшебное / С шуткой» стоят в один ряд и делят
+      ширину поровну — переноса на вторую строку нет ни на одном телефоне.
+   2) Внутренние поля у плашек были разные (герой 28, карточка 13,
+      тариф 18) — отсюда ощущение, что экраны не одинаковые. Теперь 14.
+   Текст, состав и порядок блоков не меняются.
+   ================================================================== */
+
+/* ---- тона в один ряд ---- */
+body:not(.is-play):not(.is-demo) .screen .chips--tones {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+body:not(.is-play):not(.is-demo) .screen .chips--tones .chip--tone {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 7px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:not(.is-play):not(.is-demo) .screen .chips--tones .chip__ico {
+  font-size: 14px;
+  flex: 0 0 auto;
+}
+
+/* ---- одинаковые внутренние поля у плашек ---- */
+body:not(.is-play):not(.is-demo) .screen .hero {
+  padding: 20px 14px;
+  margin: 0;
+}
+body:not(.is-play):not(.is-demo) .screen .card,
+body:not(.is-play):not(.is-demo) .screen .tariff,
+body:not(.is-play):not(.is-demo) .screen .finale-card,
+body:not(.is-play):not(.is-demo) .screen .greet-card__inner {
+  padding: 14px;
+}
+body:not(.is-play):not(.is-demo) .screen .tariff-list { margin: 0; }
+body:not(.is-play):not(.is-demo) .screen .link-box { padding: 12px; }
+
+/* на главной у героя внутри острова — тот же шаг, что между блоками */
+body:not(.is-play):not(.is-demo) .screen .facts { margin-top: 12px; }
+
+/* узкий телефон: чуть мельче, но по-прежнему одной строкой */
+@media (max-width: 340px) {
+  body:not(.is-play):not(.is-demo) .screen .chips--tones .chip--tone {
+    font-size: 12px;
+    padding: 0 5px;
+    gap: 3px;
+  }
+}
