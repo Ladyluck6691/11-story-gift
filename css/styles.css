@@ -926,3 +926,58 @@ body.is-gift .finale-grid ~ [data-again]{display:none!important}
 .is-idle .demo-hint b{font-size:14px;}
 .is-idle .demo-hint p{font-size:11.5px;line-height:1.4;margin:5px 0 0;}
 .is-idle .demo-hint .btn{margin-top:9px;padding:9px 12px;min-height:0;font-size:13px;border-radius:10px;}
+
+/* ==================================================================
+   Полноэкранная сказка (правка 15.12.2026)
+   Только экран play. Остальные экраны воронки не затрагиваются.
+   Включается классом is-play на body, его ставит render() в app.js.
+   ================================================================== */
+body.is-play { overflow: hidden; }
+
+body.is-play .app {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+body.is-play .play-wrap {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* сам кадр во весь экран */
+body.is-play .stage-root {
+  height: 100dvh;
+  margin-bottom: 0;
+}
+
+body.is-play .player {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* финал — обычная прокручиваемая страница, но с учётом безопасных зон */
+body.is-play #finale-root {
+  padding: calc(16px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+}
+
+/* элементы поверх кадра не должны уезжать под вырез и под полоску жестов */
+body.is-play .hud { top: calc(14px + var(--safe-top)); }
+body.is-play .subtitle { bottom: calc(20px + var(--safe-bottom)); }
+
+/* на компьютере не растягиваем во всю ширину монитора — держим телефонную колонку */
+@media (min-width: 560px) {
+  body.is-play .play-wrap {
+    max-width: 430px;
+    margin: 0 auto;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.06);
+  }
+}
