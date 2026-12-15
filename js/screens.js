@@ -697,7 +697,9 @@
     SG.platform.pay({ amount: tariff.price, title: tariff.title }).then(function (res) {
       if (res.status === 'paid') {
         SG.state.token = SG.state.token || SG.newToken();
-        SG.app.go('success');
+        /* replace, а не go: экран оплаты не остаётся в истории, иначе
+           назад с «Подарок готов» снова запускал оплату. */
+        SG.app.replace('success');
       } else {
         SG.toast('Оплата не прошла. Попробуйте ещё раз');
         SG.app.back();
@@ -712,6 +714,7 @@
     const link = 'storygift.ru/g/' + SG.state.token;
     const el = SG.h(
       '<section>' +
+        topbar('Заказ').outerHTML +
         '<div class="hero hero--small"><div class="snow">' + makeSnow(10) + '</div>' +
           '<h1>Подарок готов</h1>' +
           '<p>Ссылка работает в любом браузере — Telegram не обязателен.</p>' +
@@ -752,7 +755,7 @@
       SG.app.restart('name');
     });
 
-    return { el: el };
+    return { el: el, back: true };
   };
 
   /* ================= R0. Открытие подарка ================= */

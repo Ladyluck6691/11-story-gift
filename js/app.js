@@ -154,6 +154,14 @@
       const prev = stack[stack.length - 1];
       render(prev.id, prev.params, false);
     },
+    /* Замена текущего экрана без роста истории (правка 16.12.2026).
+       Нужна оплате: после успешного платежа экран «Готовим оплату…»
+       не должен оставаться в истории. Иначе стрелка «назад» с экрана
+       «Подарок готов» вернула бы на оплату и запустила её повторно. */
+    replace: function (id, params) {
+      if (stack.length) stack.pop();
+      render(id, params, true);
+    },
     restart: function (id, params) {
       stack.length = 0;
       render(id, params || {}, true);
