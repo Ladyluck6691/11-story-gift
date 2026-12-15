@@ -326,9 +326,13 @@ const DEMO = (function () {
   S.d_intro.duration = 8;
   S.d_intro.next = 'd_c1';
   delete S.d_intro.themedSub;
-  S.d_outro = cp(QUEST.scenes.merge3);
-  S.d_outro.duration = 8;
+  S.d_outro = cp(QUEST.scenes.TREE_END);
+    /* Озвучка TREE_END: L0246-1 (2.16 с) и L0246-2 (3.84 с), вторая реплика
+     начинается на 4.85 с и договаривает до 8.69 с. Ставим 9.2 — полсекунды
+     тишины перед карточкой, без провала. */
+  S.d_outro.duration = 9.2;
   S.d_outro.next = null;
+  delete S.d_outro.nameCard;
   S.d_help = cp(QUEST.scenes.b2a);
   S.d_help.next = 'd_c2';
   S.d_hello = cp(QUEST.scenes.b2c);
@@ -403,5 +407,8 @@ window.DEMO_AUDIO = {
   d_star: 'b3a',
   d_bell: 'b3b',
   d_ginger: 'b3c',
-  d_outro: 'merge3'
+  /* Раньше здесь стоял merge3 — голос «садись скорее в сани». Теперь кадр
+     с Дедом Морозом у ёлки, и голос берём его: «Вот мы и у новогодней ёлки»,
+     «Пусть новый год принесёт тебе всё, о чём ты мечтаешь». */
+  d_outro: 'TREE_END'
 };
