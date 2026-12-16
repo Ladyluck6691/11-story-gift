@@ -33,6 +33,57 @@
     return Math.random().toString(36).slice(2, 8);
   };
 
+  /* ---------------- Память заказа (localStorage) ----------------
+     Раньше перезагрузка страницы теряла всё: имя, пожелание, ссылку, открытые финалы.
+     Теперь после каждого экрана кладём в localStorage снимок заказа и запоминаем,
+     где человек был. Два ключа: свой заказ и открытый по ссылке подарок — чтобы
+     пример чужого подарка не затёр заказ в работе.
+     Всё в try/catch: в приватном режиме localStorage может быть недоступен —
+     тогда просто работаем как раньше, без памяти. */
+  var STORE_KEY_SITE = 'storygift_order_v1';
+  var STORE_KEY_GIFT = 'storygift_gift_v1';
+  /* Разные хранилища — намеренно (правка 16.12.2026):
+     - свой заказ — в sessionStorage: это память одной вкладки. Перезагрузка (F5)
+       возвращает туда же, где человек был; но обычное открытие сайта (новая вкладка,
+       новое окно) её не видит и всегда показывает витрину. Так и должно быть:
+       главная — это главная, а не «Кого поздравляем?» после чужого заказа.
+     - подарок по ссылке — в localStorage: она переживает закрытие вкладки, чтобы
+       получатель вернулся в свою сказку. Другому ребёнку (другое имя в ссылке)
+       этот снимок не подходит — это проверяет restoreSaved в boot(). */
+  var STORE_FIELDS = ['token', 'name', 'sender', 'gender', 'greeting', 'greetingTone',
+    'greetingCustom', 'opened', 'tariff', 'rare', 'editing', 'editReturn'];
+  var lastScreen = '';
+  var lastParams = {};
+
+  function storeKey() { return SG.__gift ? STORE_KEY_GIFT : STORE_KEY_SITE; }
+
+  function storeArea() { return SG.__gift ? localStorage : sessionStorage; }
+
+  SG.store = {
+    load: function () {
+      try {
+        var raw = storeArea().getItem(storeKey());
+        if (!raw) return null;
+        var d = JSON.parse(raw);
+        return (d && typeof d === 'object' && d.state) ? d : null;
+      } catch (e) { return null; }
+    },
+    save: function () {
+      try {
+        if (!lastScreen) return;
+        var st = {};
+        STORE_FIELDS.forEach(function (k) {
+          st[k] = (k === 'opened') ? (SG.state.opened || []).slice() : SG.state[k];
+        });
+        storeArea().setItem(storeKey(), JSON.stringify({
+          v: 1, screen: lastScreen, params: lastParams || {},
+          previewRun: !!SG.previewRun, state: st
+        }));
+      } catch (e) {}
+    },
+    clear: function () { try { storeArea().removeItem(storeKey()); } catch (e) {} }
+  };
+
   /* ---------------- Пожелание в ссылке ----------------
      Свои слова мамы и выбранный тон едут в адресе одним параметром g:
      JSON → UTF-8 → base64url без «=». Иначе у получателя всегда был «тёплый» шаблон,
@@ -61,6 +112,7 @@
 
   SG.finalesOpened = function (id) {
     if (SG.state.opened.indexOf(id) === -1) SG.state.opened.push(id);
+    SG.store.save();
   };
 
   /* ---------------- Поздравление ----------------
@@ -140,6 +192,9 @@
 
     current = inst;
     if (push !== false) stack.push({ id: screenId, params: params || {} });
+    lastScreen = screenId;
+    lastParams = params || {};
+    SG.store.save();
 
     // Новый экран всегда открывается сверху: иначе после длинной формы
     // пользователь видит середину следующего шага и пропускает заголовок.
@@ -528,6 +583,11 @@
   /* ---------------- Старт ---------------- */
   function boot() {
     SG.platform.init();
+    /* Тон, текст пожелания, подпись меняются прямо на экране — сохраняем и их,
+       чтобы F5 не откатывал введённое. render() сохраняет при каждом переходе. */
+    document.addEventListener('click', function () { SG.store.save(); });
+    document.addEventListener('change', function () { SG.store.save(); });
+    document.addEventListener('input', function () { SG.store.save(); });
     var q = {};
     try {
       (location.search || '').replace(/^\?/, '').split('&').forEach(function (p) {
@@ -538,29 +598,68 @@
       });
     } catch (e) {}
     SG.__gift = !!q.gift; if (SG.__gift) { document.body.classList.add("is-gift"); }
+    /* Версия v=36 клала снимок заказа в localStorage — он и возвращал витрину на
+       «Кого поздравляем?». Убираем его: заказ теперь живёт только в sessionStorage. */
+    try { localStorage.removeItem('storygift_order_v1'); } catch (e) {}
+    var saved = SG.store.load();
     if (q.gift) {
-      if (q.name) SG.state.name = q.name;
-      if (q.from) SG.state.sender = q.from;
-      if (q.gender) SG.state.gender = q.gender;
-      /* Пожелание и тон из ссылки — параметр g (см. SG.packWish выше).
-         Тон принимаем только из списка известных, иначе остаётся значение по умолчанию. */
-      if (q.g) {
-        var wish = SG.unpackWish(q.g);
-        if (wish) {
-          if (typeof wish.t === 'string' && wish.t.trim()) {
-            SG.state.greeting = wish.t;
-            SG.state.greetingCustom = true;
-          }
-          var tones = (window.GREETING && GREETING.tones) || [];
-          for (var ti = 0; ti < tones.length; ti++) {
-            if (tones[ti].id === wish.n) { SG.state.greetingTone = wish.n; break; }
+      /* Что задаёт сама ссылка: имя, подпись, пол, пожелание и тон. Вынесено в функцию,
+         потому что после возврата из снимка ссылка применяется ещё раз — она свежее. */
+      var applyGiftParams = function () {
+        if (q.name) SG.state.name = q.name;
+        if (q.from) SG.state.sender = q.from;
+        if (q.gender) SG.state.gender = q.gender;
+        /* Пожелание и тон из ссылки — параметр g (см. SG.packWish выше).
+           Тон принимаем только из списка известных, иначе остаётся значение по умолчанию. */
+        if (q.g) {
+          var wish = SG.unpackWish(q.g);
+          if (wish) {
+            if (typeof wish.t === 'string' && wish.t.trim()) {
+              SG.state.greeting = wish.t;
+              SG.state.greetingCustom = true;
+            } else {
+              SG.state.greeting = '';
+              SG.state.greetingCustom = false;
+            }
+            var tones = (window.GREETING && GREETING.tones) || [];
+            for (var ti = 0; ti < tones.length; ti++) {
+              if (tones[ti].id === wish.n) { SG.state.greetingTone = wish.n; break; }
+            }
           }
         }
+      };
+      applyGiftParams();
+      /* Получатель уже был в сказке (открыл, прошёл, смотрел финалы) — возвращаем его
+         туда же. Если имя в ссылке другое (другой подарок на этом телефоне) — не
+         подмешиваем чужой прогресс, показываем обложку. */
+      if (saved && saved.screen && saved.state &&
+          (saved.state.name || '') === (SG.state.name || '')) {
+        restoreSaved(saved, applyGiftParams);
+        return;
       }
       SG.app.go('gift');
       return;
     }
+    /* Свой заказ: перезагрузка возвращает туда же, где человек был (сводка, «Подарок
+       готов», сказка, «Все финалы»), а не на витрину. */
+    if (saved && saved.screen) {
+      restoreSaved(saved);
+      return;
+    }
     SG.app.go('home');
+  }
+
+  /* Возврат на сохранённый экран после перезагрузки. Экран оплаты не восстанавливаем:
+     он сам запускает платёж — возвращаем на сводку, чтобы человек сам нажал «Оплатить». */
+  function restoreSaved(saved, applyFresh) {
+    var st = saved.state || {};
+    STORE_FIELDS.forEach(function (k) { if (st[k] !== undefined) SG.state[k] = st[k]; });
+    SG.previewRun = !!saved.previewRun;
+    if (applyFresh) applyFresh();
+    var id = saved.screen === 'pay' ? 'summary' : saved.screen;
+    if (id === 'home' || !SG.screens[id]) { SG.app.go('home'); return; }
+    if (id === 'success' && !SG.state.token) { id = 'summary'; }
+    SG.app.go(id, saved.params || {});
   }
 
   if (document.readyState === 'loading') {
