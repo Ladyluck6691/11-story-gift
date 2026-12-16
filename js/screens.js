@@ -1121,6 +1121,14 @@
         '<button class="btn btn--dock" type="button" data-again>Начать заново</button>' +
         '<div class="spacer"></div>' +
         '<button class="linkbtn" type="button" data-exit>Выйти</button>' +
+        /* Тихая дверь назад к подарку (правка 16.12.2026).
+
+           До этого на экране «Все финалы» у получателя подарка оставалась одна
+           кнопка «Начать заново»: «Выйти» скрыта правилом body.is-gift [data-exit].
+           Получался круг — сказка начиналась с начала, и выйти было некуда.
+           Ведём не на витрину (это страница продажи), а на экран с коробкой:
+           там знакомая кнопка «Открыть» и можно просто отдать телефон. */
+        '<button class="linkbtn" type="button" data-to-gift style="margin-top:6px;opacity:.6;font-size:13px">\u2190 К подарку</button>' +
       '</section>'
     );
 
@@ -1130,6 +1138,10 @@
     el.querySelector('[data-exit]').addEventListener('click', function () {
       if (SG.state.token) { SG.app.go('success'); return; }
       SG.app.restart('home');
+    });
+    el.querySelector('[data-to-gift]').addEventListener('click', function () {
+      SG.platform.haptic('light');
+      SG.app.go('gift');
     });
 
     return { el: el, back: true };
