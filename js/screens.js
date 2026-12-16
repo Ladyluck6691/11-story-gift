@@ -1128,7 +1128,7 @@
            Получался круг — сказка начиналась с начала, и выйти было некуда.
            Ведём не на витрину (это страница продажи), а на экран с коробкой:
            там знакомая кнопка «Открыть» и можно просто отдать телефон. */
-        '<button class="linkbtn" type="button" data-to-gift style="margin-top:6px;opacity:.6;font-size:13px">\u2190 К подарку</button>' +
+        '<button class="btn secondary" type="button" data-to-gift style="margin-top:10px">\u2190 К подарку</button>' +
       '</section>'
     );
 
