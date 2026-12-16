@@ -790,8 +790,7 @@
         '<div class="spinner"></div>' +
         '<h2>Готовим оплату…</h2>' +
         '<p class="muted">' + tariff.title + ' · ' + tariff.price + ' ₽</p>' +
-        '<p class="muted small">Сейчас откроется защищённая страница ЮKassa. ' +
-        'В прототипе оплата проходит автоматически.</p>' +
+        '<p class="muted small">Демо-режим: деньги не списываются.</p>' +
       '</section>'
     );
 
