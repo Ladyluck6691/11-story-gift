@@ -716,7 +716,7 @@
             return '<button class="row-line" type="button" data-row="' + i + '" ' +
               'aria-label="Изменить: ' + r.label + '">' +
               '<span class="row-line__label">' + r.label + '</span>' +
-              '<span class="row-line__value">' + r.value + '</span>' +
+              '<span class="row-line__value">' + esc(r.value) + '</span>' +
               '<span class="row-line__edit">✎</span>' +
             '</button>';
           }).join('') +
@@ -887,7 +887,7 @@
         '<div class="snow">' + makeSnow(20) + '</div>' +
         '<div class="gift-open__art" style="background-image:url(assets/scenes/cover.jpg)"></div>' +
         '<h1>' + esc(cap(SG.state.name) || 'Друг') + ', тебе подарок</h1>' +
-        (sender ? '<p class="muted">' + sender + '</p>' : '') +
+        (sender ? '<p class="muted">' + esc(sender) + '</p>' : '') +
         '<p class="muted small">около 3 мин · 3 выбора · 3 финала</p>' +
         (preview ? '<p class="preview-note">' + esc(childName) +
           ' откроет подарок и попадёт в сказку. Кнопка заработает после оплаты.</p>' : '') +
