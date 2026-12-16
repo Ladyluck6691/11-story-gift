@@ -43,13 +43,35 @@ const NAME_CASES = {
 
 /* kase: 'gen' (для кого) | 'acc' (увидит кого) */
 function nameCase(name, kase) {
-  const src = String(name == null ? '' : name).trim();
+  let src = String(name == null ? '' : name).trim();
   if (!src) return '';
-  /* Латиница и прочее не склоняем — правило «+а» только испортит. */
-  if (!/[а-яё]/i.test(src)) return src;
+
+  /* Имя из нескольких слов («Маша Петрова»): склоняем только первое слово с кириллицей —
+     имя. Фамилию правилами не вывести (Петрова → Петровой), поэтому её не трогаем. */
+  if (/\s/.test(src)) {
+    let done = false;
+    return src.replace(/\S+/g, function (word) {
+      if (done || !/[а-яё]/i.test(word)) return word;
+      done = true;
+      return nameCase(word, kase);
+    });
+  }
+
+  /* Хвост из эмодзи или знаков («Маша❤️», «Маша!»): склоняем буквенную часть, хвост возвращаем как был. */
+  let tail = '';
+  const tailMatch = src.match(/^(.*[а-яёА-ЯЁ])([^а-яёА-ЯЁ]+)$/);
+  if (tailMatch) { src = tailMatch[1]; tail = tailMatch[2]; }
+
+  /* Двойные имена через дефис («Аня-Маша»): склоняем каждую часть отдельно —
+     Ани-Маши / Аню-Машу, а не «Аня-Маши». */
+  if (src.indexOf('-') !== -1) {
+    return src.split('-').map(function (part) { return part ? nameCase(part, kase) : part; }).join('-') + tail;
+  }
+  /* Латинница и прочее не склоняем — правило «+а» только испортит. */
+  if (!/[а-яё]/i.test(src)) return src + tail;
 
   const hit = NAME_CASES[src.toLowerCase()];
-  if (hit) return hit[kase || 'gen'];
+  if (hit) return hit[kase || 'gen'] + tail;
 
   const low = src.toLowerCase();
   const prev = low.slice(-2, -1);
@@ -57,13 +79,13 @@ function nameCase(name, kase) {
   const soft = kase === 'acc' ? 'ю' : 'и';   /* -я → -и / -ю */
   const hard = kase === 'acc' ? 'у' : 'ы';   /* -а → -ы / -у */
 
-  if (low.endsWith('ия')) return src.slice(0, -1) + (kase === 'acc' ? 'ю' : 'и');
-  if (low.endsWith('я'))  return stem + soft;
-  if (low.endsWith('а'))  return stem + ('гкхжшчщц'.indexOf(prev) !== -1 ? (kase === 'acc' ? 'у' : 'и') : hard);
-  if (low.endsWith('й'))  return stem + 'я';
-  if (low.endsWith('ь'))  return stem + 'я';
-  if (/[бвгджзклмнпрстфхцчшщ]$/.test(low)) return src + 'а';
-  return src; /* Данило, Мари и прочие несклоняемые */
+  if (low.endsWith('ия')) return src.slice(0, -1) + (kase === 'acc' ? 'ю' : 'и') + tail;
+  if (low.endsWith('я'))  return stem + soft + tail;
+  if (low.endsWith('а'))  return stem + ('гкхжшчщц'.indexOf(prev) !== -1 ? (kase === 'acc' ? 'у' : 'и') : hard) + tail;
+  if (low.endsWith('й'))  return stem + 'я' + tail;
+  if (low.endsWith('ь'))  return stem + 'я' + tail;
+  if (/[бвгджзклмнпрстфхцчшщ]$/.test(low)) return src + 'а' + tail;
+  return src + tail; /* Данило, Мари и прочие несклоняемые */
 }
 
 /* Обёртки для читаемости в шаблонах. */
@@ -359,7 +381,7 @@ const TEXT = {
   tagline: 'Сказка, в которой {name} выбирает путь сам',
   demoBtn: 'Посмотреть демо',
   createBtn: 'Создать поздравление',
-  shareText: '{name} прошёл новогодний квест. Попробуй и ты!'
+  shareText: '{name} прошёл новогоднюю сказку. Попробуй и ты!'
 };
 
 /* Публикуем контент в window: const-объявления не попадают в window сами. */

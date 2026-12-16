@@ -31,7 +31,23 @@
   /* Первая буква заглавной — для подписи отправителя («мама» → «Мама») */
   function cap(str) {
     const t = String(str || '').trim();
-    return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+    if (!t) return '';
+    /* По code points, а не по UTF-16: иначе эмодзи в начале («🎄маша») не поднимет букву,
+       а наивная нарезка может разорвать суррогатную пару. Берём первую букву в строке. */
+    const chars = Array.from(t);
+    for (let i = 0; i < chars.length; i++) {
+      if (chars[i].toLowerCase() !== chars[i].toUpperCase()) {
+        chars[i] = chars[i].toUpperCase();
+        break;
+      }
+    }
+    return chars.join('');
+  }
+
+  /* Лимит имени/подписи — 24 символа по code points: эмодзи считаем за один, а не за два. */
+  function clampChars(str, max) {
+    const chars = Array.from(String(str == null ? '' : str));
+    return chars.length > max ? chars.slice(0, max).join('') : chars.join('');
   }
 
   /* ---------- Режим правки из сводки заказа ----------
@@ -140,7 +156,7 @@
           '<li><b>Ребёнок выбирает</b><span>В двух местах сказка останавливается и ждёт решения.</span></li>' +
           '<li><b>Вы получаете ссылку</b><span>Отправьте её в мессенджер — работает в любом браузере.</span></li>' +
         '</ol>' +
-        '<p class="muted">3–5 минут · 2 выбора · 3 финала · без подписки</p>' +
+        '<p class="muted">около 3 минут · 2 выбора · 3 финала · без подписки</p>' +
         '<button class="btn gold" data-close>Понятно</button>' +
       '</div>';
 
@@ -212,7 +228,7 @@
       '<section>' +
         '<div class="hero">' +
           '<div class="snow">' + makeSnow(16) + '</div>' +
-          '<span class="badge">Новогодний квест</span>' +
+          '<span class="badge">Новогодняя сказка</span>' +
           '<h1>Подарок с сюжетом</h1>' +
           '<p>Сказка, где {name} сам выбирает путь — и получает свой финал.</p>' +
           '<ul class="facts">' +
@@ -263,7 +279,7 @@
         '<label class="field">' +
           '<span>Имя получателя</span>' +
           '<input id="name-input" type="text" inputmode="text" autocomplete="off" ' +
-                 'placeholder="Например, Маша" maxlength="24" value="">' +
+                 'placeholder="Например, Маша" value="">' +
         '</label>' +
         '<p class="error" id="name-error" hidden>Введите имя — хотя бы 2 буквы</p>' +
         '<div class="field field--plain">' +
@@ -307,19 +323,21 @@
     const preview = el.querySelector('#scroll-preview');
     const err = el.querySelector('#name-error');
 
-    input.value = SG.state.name || '';
+    input.value = clampChars(SG.state.name || '', 24);
     rare.checked = !!SG.state.rare;
-    preview.textContent = SG.state.name || '—';
+    preview.textContent = input.value.trim() || '—';
 
     input.addEventListener('input', function () {
+      const clamped = clampChars(input.value, 24);
+      if (clamped !== input.value) input.value = clamped;
       preview.textContent = input.value.trim() || '—';
       err.hidden = true;
       input.classList.remove('is-error');
     });
 
     el.querySelector('[data-next]').addEventListener('click', function () {
-      const value = input.value.trim();
-      if (value.length < 2) {
+      const value = clampChars(input.value.trim(), 24);
+      if (Array.from(value).length < 2) {
         err.hidden = false;
         input.classList.add('is-error');
         input.focus();
@@ -351,8 +369,8 @@
         '<div class="spacer"></div>' +
         '<label class="field">' +
 '<span>Подпись под подарком</span>' +
-'<input id="sender" type="text" placeholder="Мама и папа" maxlength="24" ' +
-            'autocomplete="off" value="' + esc(SG.state.sender) + '">' +
+'<input id="sender" type="text" placeholder="Мама и папа" ' +
+            'autocomplete="off" value="' + esc(clampChars(SG.state.sender, 24)) + '">' +
         '</label>' +
 '<button class="btn btn--dock" type="button" data-next>' + nextLabel('Дальше') + '</button>' +
       '</section>'
@@ -360,6 +378,8 @@
 
     const senderInput = el.querySelector('#sender');
     senderInput.addEventListener('input', function () {
+      const clamped = clampChars(senderInput.value, 24);
+      if (clamped !== senderInput.value) senderInput.value = clamped;
       SG.state.sender = senderInput.value.trim();
     });
 
@@ -694,6 +714,13 @@
   /* ================= S9. Проверка заказа ================= */
   SG.screens.summary = function () {
     const tariff = PRICING[SG.state.tariff];
+    /* Пожелание целиком — до оплаты, чтобы мама прочитала, что именно получит ребёнок.
+       Собираем так же, как на экране «Пожелание»: шаблон тона или свои слова + имя. */
+    const greetText = tpl(SG.greeting.current(), {
+      name: SG.state.name || 'ребёнок',
+      gender: SG.state.gender || '',
+      sender: SG.state.sender || ''
+    });
     const rows = [
       { label: 'Получатель', value: (SG.state.name || '—') +
           (SG.state.gender ? (SG.state.gender === 'f' ? ' · девочка' : ' · мальчик') : ''), go: 'name' },
@@ -719,6 +746,12 @@
             '<span class="row-line__value">' + tariff.price + ' ₽</span>' +
           '</div>' +
         '</div>' +
+        (greetText
+          ? '<div class="card greet-preview">' +
+              '<span class="muted small">Текст поздравления</span>' +
+              '<p class="greet-preview__text" style="margin:8px 0 0;white-space:pre-wrap">' + esc(greetText) + '</p>' +
+            '</div>'
+          : '') +
         '<p class="muted small">Без подписки. Оплата один раз. Ссылка выдаётся сразу после оплаты.</p>' +
         '<button class="btn btn--dock" type="button" data-pay>Оплатить ' + tariff.price + ' ₽</button>' +
       '</section>'
@@ -988,6 +1021,15 @@
     const finaleRoot = el.querySelector('#finale-root');
     let player = null;
 
+    /* Голос про подарок на ёлке: звучит на финальном экране поверх музыки,
+       только озвучка — текстом не показываем. Файлы — window.TREE_VOICE. */
+    let treeVoice = null;
+    let treeVoiceTimer = 0;
+    function stopTreeVoice() {
+      if (treeVoiceTimer) { clearTimeout(treeVoiceTimer); treeVoiceTimer = 0; }
+      if (treeVoice) { try { treeVoice.pause(); } catch (e) {} treeVoice = null; }
+    }
+
     const vars = {
       name: cap(SG.state.name || 'друг'),
       sender: SG.state.sender || '', gender: SG.state.gender || ''
@@ -1002,6 +1044,8 @@
     }
 
     function start() {
+      stopTreeVoice();
+      if (player) player.destroy();   /* гасит остатки прошлого прохода: голос и музыку */
       stageRoot.hidden = false;
       finaleRoot.innerHTML = '';
       stageRoot.innerHTML = '';
@@ -1014,7 +1058,7 @@
     }
 
     function showFinale(res) {
-      if (player) player.destroy();
+      if (player) player.destroy({ keepMusic: true });
       stageRoot.hidden = true;
 
       const fid = res.finale || 'F2';
@@ -1043,7 +1087,7 @@
           '<div class="finale__art" style="background-image:url(\'assets/scenes/' + bgImg + '.webp\')!important"></div>' +
           '<span class="badge">Финал ' + idx + ' из ' + total + '</span>' +
           '<h1>' + esc(tpl(f.title, vars)) + '</h1>' +
-          '<p class="finale__lead">' + tpl(f.text, vars) + '</p>' +
+          '<p class="finale__lead">' + esc(tpl(f.text, vars)) + '</p>' +
           greetCard({ name: vars.name, sender: vars.sender, finaleId: fid, vars: vars, cls: 'is-finale' }) +
           '<div class="pips">' + pips + '</div>' +
           '<button class="btn" type="button" data-again>Пройти другой путь</button>' +
@@ -1086,10 +1130,42 @@
       if (ordBtn) {
         ordBtn.addEventListener('click', function () {
           adultLock(function () {
+            /* М5. «Заказать такую же» — это новый заказ, а не продолжение подарка.
+               Стираем всё, что приехало из чужой ссылки: имя ребёнка, подпись,
+               пожелание, открытые финалы и сам хвост ?gift=… в адресной строке.
+               Иначе витрина и новый заказ унаследуют имя Маши. */
+            try { localStorage.removeItem('storygift_gift_v1'); } catch (e) {}
+            SG.state.name = ''; SG.state.sender = ''; SG.state.gender = '';
+            SG.state.greeting = ''; SG.state.greetingCustom = false;
+            SG.state.greetingTone = (window.GREETING && GREETING.defaultTone) || 'warm';
+            SG.state.opened = []; SG.state.token = '';
+            SG.state.photo = false; SG.state.photoSrc = '';
+            SG.state.editing = false; SG.state.editReturn = '';
+            SG.previewRun = false; SG.__gift = false;
+            document.body.classList.remove('is-gift');
+            try {
+              if (window.history && history.replaceState) history.replaceState(null, '', location.pathname);
+            } catch (e) {}
             SG.__fromFinale = true;
             SG.app.restart('home');
           });
         });
+      }
+
+      /* Озвучка подарка на ёлке. Играет поверх музыки через 0.6 с после показа
+         экрана; текстом не показываем (просьба от 17.12.2026). */
+      stopTreeVoice();
+      var tvFile = (window.TREE_VOICE || {})[treePick] || '';
+      if (tvFile) {
+        treeVoiceTimer = setTimeout(function () {
+          treeVoiceTimer = 0;
+          try {
+            treeVoice = new Audio('assets/audio/' + tvFile + '?v=9');
+            treeVoice.preload = 'auto';
+            var tvPlay = treeVoice.play();
+            if (tvPlay && tvPlay.catch) tvPlay.catch(function () {});
+          } catch (e) {}
+        }, 600);
       }
     }
 
@@ -1097,7 +1173,7 @@
 
     return {
       el: el,
-      destroy: function () { if (player) player.destroy(); }
+      destroy: function () { stopTreeVoice(); if (player) player.destroy(); }
     };
   };
 

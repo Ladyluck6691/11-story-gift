@@ -29,6 +29,28 @@
     return box.firstElementChild;
   };
 
+  /* Экранирование пользовательского текста перед вставкой в разметку (innerHTML). */
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* Имя и подпись из ссылки или старого снимка: убираем лишние пробелы, режем до 24 символов
+     (считаем по code points — эмодзи за один) и поднимаем первую букву.
+     Раньше ?name= попадал в состояние как есть: 200 символов и без заглавной. */
+  function cleanName(v) {
+    var chars = Array.from(String(v == null ? '' : v).replace(/\s+/g, ' ').trim());
+    if (chars.length > 24) chars = chars.slice(0, 24);
+    for (var i = 0; i < chars.length; i++) {
+      if (chars[i].toLowerCase() !== chars[i].toUpperCase()) {
+        chars[i] = chars[i].toUpperCase();
+        break;
+      }
+    }
+    return chars.join('').trim();
+  }
+
   SG.newToken = function () {
     return Math.random().toString(36).slice(2, 8);
   };
@@ -416,7 +438,7 @@
           b.type = 'button';
           b.className = 'choices__btn';
           b.innerHTML = '<span class="choices__ico">' + (o.icon || '▸') + '</span>' +
-                        '<span class="choices__label">' + tpl(o.label, vars) + '</span>';
+                        '<span class="choices__label">' + esc(tpl(o.label, vars)) + '</span>';
           b.addEventListener('click', function () { pick(o.id, false); });
           listEl.appendChild(b);
         });
@@ -488,10 +510,9 @@
       }
 
       function finish(finaleId) {
-        /* Музыка гаснет за 0.7 с, а не обрывается. Пока затухание идёт,
-           обычная muStop() его не перебивает — иначе экран успевает
-           смениться и гасить уже нечего. */
-        if (window.muFadeStop) window.muFadeStop(700); else muStop();
+        /* Музыка на финале не гаснет (правка 17.12.2026): она продолжает играть
+           на экране с ёлкой, пока ребёнок смотрит финал. Гасим её только когда
+           закрывают экран сказки — это делает destroy(). */
         finished = true;
         onFinish({ finale: finaleId || currentFinale, path: st.path.slice() });
       }
@@ -554,10 +575,12 @@
         start: function () { muStart(); enter(nodeId); raf = requestAnimationFrame(tick); },
         /* Выход из сказки или демо любым путём. Гасим и озвучку, и музыку:
            раньше при досрочном выходе музыка продолжала играть. */
-        destroy: function () {
+        /* keepMusic — не гасить музыку: плеер уступает место финальному экрану
+           с ёлкой, и музыка там играет дальше (правка 17.12.2026). */
+        destroy: function (opts) {
           if (raf) cancelAnimationFrame(raf);
           auStop();
-          if (window.muStop) window.muStop();
+          if (!(opts && opts.keepMusic) && window.muStop) window.muStop();
         },
         isPaused: function () { return paused; }
       };
@@ -606,8 +629,8 @@
       /* Что задаёт сама ссылка: имя, подпись, пол, пожелание и тон. Вынесено в функцию,
          потому что после возврата из снимка ссылка применяется ещё раз — она свежее. */
       var applyGiftParams = function () {
-        if (q.name) SG.state.name = q.name;
-        if (q.from) SG.state.sender = q.from;
+        if (q.name) SG.state.name = cleanName(q.name);
+        if (q.from) SG.state.sender = cleanName(q.from);
         if (q.gender) SG.state.gender = q.gender;
         /* Пожелание и тон из ссылки — параметр g (см. SG.packWish выше).
            Тон принимаем только из списка известных, иначе остаётся значение по умолчанию. */
@@ -654,6 +677,9 @@
   function restoreSaved(saved, applyFresh) {
     var st = saved.state || {};
     STORE_FIELDS.forEach(function (k) { if (st[k] !== undefined) SG.state[k] = st[k]; });
+    /* Снимок мог остаться от старой версии — длинные имя и подпись режем и здесь. */
+    if (SG.state.name) SG.state.name = cleanName(SG.state.name);
+    if (SG.state.sender) SG.state.sender = cleanName(SG.state.sender);
     SG.previewRun = !!saved.previewRun;
     if (applyFresh) applyFresh();
     var id = saved.screen === 'pay' ? 'summary' : saved.screen;

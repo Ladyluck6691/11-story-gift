@@ -1841,3 +1841,7 @@ body.is-demo .screen.is-ended #demo-stage .stage__art.has-photo {
 
 /* gift art bigger */
 .gift-open__art{width:min(78vw,360px);height:min(78vw,360px);border-radius:28px;margin-bottom:20px}
+
+/* P17: длинные имена без пробелов переносим, а не обрезаем краем экрана
+   (body{overflow-x:hidden} прячет хвост молча). Добавить в конец css/styles.css. */
+h1, h2, p, .preview-line b { overflow-wrap: anywhere; }
