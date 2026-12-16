@@ -103,28 +103,6 @@ const FUNNEL = {
 const FALLBACK_GREETING = 'Здравствуй, мой юный друг!';
 
 /* ------------------------------------------------------------------
-   Интересы ребёнка = тема оформления.
-   Слоты (slot) есть только у тех сцен, где подмена картинки не ломает
-   сюжет: лес, дом, терем. Снеговик, Дед Мороз и подарки не трогаем —
-   «Снеговик замёрз» нельзя нарисовать вулканом.
-   about — винительный падеж для фразы «в сказке будет и про …».
-   ------------------------------------------------------------------ */
-const TRAITS = [
-  { id: 'dino',     label: 'Динозавры',  icon: '🦖', about: 'динозавров',
-    palette: 'forest', art: { forest: '🌴', home: '🛖', tower: '🏟' } },
-  { id: 'space',    label: 'Космос',     icon: '🚀', about: 'космос',
-    palette: 'aurora', art: { forest: '🌌', home: '🛸', tower: '🛰️' } },
-  { id: 'robots',   label: 'Роботы',     icon: '🤖', about: 'роботов',
-    palette: 'castle', art: { forest: '🏭', home: '🏠', tower: '🏙️' } },
-  { id: 'princess', label: 'Принцессы',  icon: '👑', about: 'принцесс',
-    palette: 'castle', art: { forest: '🌳', home: '🏰', tower: '🏯' } },
-  { id: 'cars',     label: 'Машинки',    icon: '🚗', about: 'машинки',
-    palette: 'snow',   art: { forest: '🌲', home: '🏠', tower: '🏙️' } },
-  { id: 'animals',  label: 'Животные',   icon: '🐶', about: 'зверей',
-    palette: 'forest', art: { forest: '🌲', home: '🏡', tower: '🌳' } }
-];
-
-/* ------------------------------------------------------------------
    Основной квест: intro → C1 → ветки → merge → C2 → ветки → merge
    → C3 → ветки → 3 финала по матрице C2×C3.
    ------------------------------------------------------------------ */
@@ -138,7 +116,6 @@ const QUEST = {
   scenes: {
     intro: { img: 'intro',
       art: '❄️', palette: 'aurora', pill: 'Пролог', duration: 21.3, nameCard: true,
-      themedSub: '«И ещё: сказка знает, что {name} любит {about}. Так что будет и про это.»',
       subs: [
         { t: 0.4, text: 'Снежная ночь опустилась на сказочный лес.' },
         { t: 4.47, text: 'Дед Мороз тихо листает волшебную книгу. Он ищет одно имя…' },
@@ -148,7 +125,7 @@ const QUEST = {
     },
 
     b1a: { img: 'b1a',
-      art: '🌲', slot: 'forest', palette: 'forest', pill: 'Тропа', duration: 10.5,
+      art: '🌲', palette: 'forest', pill: 'Тропа', duration: 10.5,
       subs: [
         { t: 0.4, text: 'Ты делаешь шаг на тропу и мохнатые ели расступаются, открывая путь в сказку.' },
         { t: 6.52, text: 'Где-то впереди нежно звенит колокольчик.' }
@@ -156,14 +133,14 @@ const QUEST = {
       next: 'merge1'
     },
     b1b: { img: 'b1b',
-      art: '🏠', slot: 'home', palette: 'house', pill: 'Крыльцо', duration: 10.1,
+      art: '🏠', palette: 'house', pill: 'Крыльцо', duration: 10.1,
       subs: [
         { t: 0.4, text: 'Ты с любопытством поднимаешься на крыльцо, и дверь сама распахивается навстречу.' },
         { t: 6.53, text: 'Пахнет мандаринами и ёлкой.' }
       ],
       next: 'hall'
     },
-    hall: { img: 'hall', art: '\uD83C\uDF81', slot: 'home', palette: 'castle', pill: '\u041C\u0435\u0448\u043E\u043A', duration: 11.6,
+    hall: { img: 'hall', art: '\uD83C\uDF81', palette: 'castle', pill: '\u041C\u0435\u0448\u043E\u043A', duration: 11.6,
       subs: [
         { t: 0.4, text: '\u0412\u043d\u0443\u0442\u0440\u0438 \u0442\u0435\u043f\u043b\u043e \u0438 \u0443\u044e\u0442\u043d\u043e. \u0414\u0435\u0434 \u041c\u043e\u0440\u043e\u0437 \u0443\u0436\u0435 \u0436\u0434\u0451\u0442 \u0442\u0435\u0431\u044f \u0441 \u0432\u043e\u043b\u0448\u0435\u0431\u043d\u044b\u043c \u043c\u0435\u0448\u043a\u043e\u043c.' },
         { t: 7.33, text: '\u00ab\u041d\u0443 \u0447\u0442\u043e, \u0434\u0440\u0443\u0436\u043e\u043a, \u0432\u044b\u0431\u0438\u0440\u0430\u0439 \u0441\u0435\u0431\u0435 \u043f\u043e\u0434\u0430\u0440\u043e\u043a!\u00bb' }
@@ -216,7 +193,7 @@ const QUEST = {
     },
 
     merge2: { img: 'merge2',
-      art: '🏰', slot: 'tower', palette: 'castle', pill: 'Терем', duration: 8.9, nameCard: true,
+      art: '🏰', palette: 'castle', pill: 'Терем', duration: 8.9, nameCard: true,
       subs: [
         { t: 0.4, text: 'Впереди среди деревьев появляется резной терем.' },
         { t: 4.64, text: 'В его окошках приветливо горит тёплый свет.' }
@@ -297,13 +274,13 @@ const QUEST = {
   finales: {
     F1: { art: '\uD83E\uDDE3', img: 'finale_help', title: '\u0414\u043E\u0431\u0440\u043E\u0435 \u0441\u0435\u0440\u0434\u0446\u0435',
          text: 'Твой тёплый шарф согрел Снеговика — и твоя доброта зажгла новогоднее чудо.',
-         wish: '\u0414\u043E\u0431\u0440\u043E\u0442\u0430 \u2014 \u043D\u0435 \u043F\u043E\u0434\u0432\u0438\u0433. \u042D\u0442\u043E \u043F\u0440\u043E\u0441\u0442\u043E \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C\u0441\u044F, \u043A\u043E\u0433\u0434\u0430 \u043C\u043E\u0433 \u043F\u0440\u043E\u0439\u0442\u0438. {likeWish}' },
+         wish: '\u0414\u043E\u0431\u0440\u043E\u0442\u0430 \u2014 \u043D\u0435 \u043F\u043E\u0434\u0432\u0438\u0433. \u042D\u0442\u043E \u043F\u0440\u043E\u0441\u0442\u043E \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C\u0441\u044F, \u043A\u043E\u0433\u0434\u0430 \u043C\u043E\u0433 \u043F\u0440\u043E\u0439\u0442\u0438.' },
     F2: { art: '\uD83D\uDCAC', img: 'finale_hello', title: '\u0422\u0451\u043F\u043B\u043E\u0435 \u0441\u043B\u043E\u0432\u043E',
          text: 'Твоя улыбка и доброе слово согрели Снеговика — и от этого вся сказка стала светлее.',
-         wish: '\u0418\u043D\u043E\u0433\u0434\u0430 \u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043E\u0434\u043D\u043E\u0433\u043E \u0441\u043B\u043E\u0432\u0430. \u041D\u0435 \u0431\u043E\u043B\u044C\u0448\u043E\u0433\u043E, \u0430 \u0442\u0451\u043F\u043B\u043E\u0433\u043E. {likeWish}' },
+         wish: '\u0418\u043D\u043E\u0433\u0434\u0430 \u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043E\u0434\u043D\u043E\u0433\u043E \u0441\u043B\u043E\u0432\u0430. \u041D\u0435 \u0431\u043E\u043B\u044C\u0448\u043E\u0433\u043E, \u0430 \u0442\u0451\u043F\u043B\u043E\u0433\u043E.' },
     F3: { art: '\uD83D\uDC63', img: 'finale_past', title: '\u041F\u0443\u0442\u044C \u0442\u043E\u0440\u043E\u043F\u044B\u0448\u043A\u0438',
          text: 'Тебе очень не терпелось попасть на праздник, но Снеговик всё равно желает тебе счастливого Нового года!',
-         wish: '\u0422\u043E\u0440\u043E\u043F\u044B\u0436\u043A\u0430\u043C \u0442\u043E\u0436\u0435 \u0434\u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043F\u043E\u0434\u0430\u0440\u043E\u043A. \u0413\u043B\u0430\u0432\u043D\u043E\u0435 \u2014 \u0438\u043D\u043E\u0433\u0434\u0430 \u043E\u0433\u043B\u044F\u0434\u044B\u0432\u0430\u0442\u044C\u0441\u044F. {likeWish}' },
+         wish: '\u0422\u043E\u0440\u043E\u043F\u044B\u0436\u043A\u0430\u043C \u0442\u043E\u0436\u0435 \u0434\u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043F\u043E\u0434\u0430\u0440\u043E\u043A. \u0413\u043B\u0430\u0432\u043D\u043E\u0435 \u2014 \u0438\u043D\u043E\u0433\u0434\u0430 \u043E\u0433\u043B\u044F\u0434\u044B\u0432\u0430\u0442\u044C\u0441\u044F.' },
   },
 
   /* finaleMatrix: key = C2 choice + "|" + C3 choice */
@@ -325,7 +302,6 @@ const DEMO = (function () {
   S.d_intro = cp(QUEST.scenes.intro);
   S.d_intro.duration = 8;
   S.d_intro.next = 'd_c1';
-  delete S.d_intro.themedSub;
   S.d_outro = cp(QUEST.scenes.TREE_END);
     /* Озвучка TREE_END: L0246-1 (2.16 с) и L0246-2 (3.84 с), вторая реплика
      начинается на 4.85 с и договаривает до 8.69 с. Ставим 9.2 — полсекунды
@@ -392,7 +368,6 @@ if (typeof window !== 'undefined') {
   window.FUNNEL = FUNNEL;
   window.QUEST = QUEST;
   window.DEMO = DEMO;
-  window.TRAITS = TRAITS;
   window.GREETING = GREETING;
   window.TEXT = TEXT;
   window.tpl = tpl;

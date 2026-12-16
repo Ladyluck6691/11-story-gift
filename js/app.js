@@ -9,7 +9,6 @@
     name: '',
     gender: '',          // 'm' | 'f' — влияет на окончания в сказке («шагнул» / «шагнула»)
     sender: '',
-    traits: [],
     photo: false,
     photoSrc: '',
     greeting: '',
@@ -96,27 +95,6 @@
     t.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
-  };
-
-  /* ---------------- Тема из интересов ----------------
-     Первый выбранный интерес задаёт оформление. Если интересов нет —
-     темы нет, и сказка идёт в нейтральном зимнем виде. */
-  SG.theme = function () {
-    const list = window.TRAITS || [];
-    const ids = SG.state.traits || [];
-    for (let i = 0; i < ids.length; i++) {
-      const t = list.filter(function (x) { return x.id === ids[i]; })[0];
-      if (t) return t;
-    }
-    return null;
-  };
-
-  SG.traitLabels = function () {
-    const list = window.TRAITS || [];
-    return (SG.state.traits || []).map(function (id) {
-      const t = list.filter(function (x) { return x.id === id; })[0];
-      return t ? t.label : id;
-    });
   };
 
   /* ---------------- Роутер экранов ---------------- */
@@ -226,25 +204,6 @@
 
       const story = opts.story;
       const vars = opts.vars || {};
-      /* Тема из интересов ребёнка: подменяет картинку только в слотах,
-         у которых она не ломает сюжет (лес / дом / терем). */
-      const theme = opts.theme || null;
-      if (theme && theme.about) vars.about = theme.about;
-
-  /* Интересы -> likeLine / likeWish */
-  (function () {
-    var list = window.TRAITS || [];
-    var about = (SG.state.traits || []).map(function (id) {
-      var t = list.filter(function (x) { return x.id === id; })[0];
-      return t && t.about;
-    }).filter(Boolean);
-    vars.likeLine = about.length
-      ? 'А про ' + about.join(' и ') + ' Дед Мороз помнит.'
-      : 'А подарок уже в мешке.';
-    vars.likeWish = about.length
-      ? 'И про ' + about.join(' и ') + ' Дед Мороз не забыл.'
-      : '';
-  })();
       if (!vars.gender && SG.state.gender) vars.gender = SG.state.gender;
       const onFinish = opts.onFinish || function () {};
       const timeout = opts.choiceTimeout || story.choiceTimeout || 8;
@@ -287,19 +246,11 @@
 
       /* ---- Отрисовка сцены ---- */
       function artFor(s) {
-        if (theme && s.slot && theme.art && theme.art[s.slot]) return theme.art[s.slot];
         return s.art || '✨';
       }
 
       function setScene(src) {
-        /* Копия, а не ссылка: в неё дописываем тематическую реплику */
         const s = Object.assign({}, src);
-        if (theme && s.themedSub) {
-          const subs = (s.subs || []).slice();
-          const lastT = subs.length ? subs[subs.length - 1].t : 0;
-          subs.push({ t: Math.min(lastT + 2.4, (s.duration || 8) - 1.2), text: s.themedSub });
-          s.subs = subs;
-        }
         scene = s;
         elapsed = 0;
         player.dataset.palette = s.palette || 'aurora';

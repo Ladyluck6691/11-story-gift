@@ -66,7 +66,6 @@
     opts = opts || {};
     const name = cap(opts.name || 'друг');
     const vars = { name: name, sender: opts.sender || '', gender: SG.state.gender };
-    if (opts.vars) { vars.likeLine = opts.vars.likeLine; vars.likeWish = opts.vars.likeWish; vars.about = opts.vars.about; }
     /* Сначала подстановка, потом экранирование: иначе имя из {name}
        попадает в разметку неэкранированным. */
     const body = esc(tpl(SG.greeting.current(), vars));
@@ -366,7 +365,6 @@
 
     function next() {
       SG.state.sender = senderInput.value.trim();
-      SG.state.traits = [];
       if (saveAndReturn()) return;
       SG.app.go('greeting');
     }
@@ -413,8 +411,6 @@
         topbar(stepLabel(3)).outerHTML +
         '<h1>Пожелание для ' + esc(genName(name)) + '</h1>' +
         '<p class="muted">Это появится в самом конце, когда сказка закончится. Можно оставить готовый текст, можно написать своими словами.</p>' +
-        (SG.theme() ? '<p class="muted small">Оформление: ' + SG.theme().art.forest + ' ' + SG.theme().label +
-          ' — лес, дом и терем в сказке будут в этой теме.</p>' : '') +
         '<div class="chips chips--tones" id="tones">' + tones + '</div>' +
         '<label class="field field--area">' +
           '<span>Поздравление</span>' +
@@ -601,7 +597,6 @@
       player = SG.player.create(stage, {
         story: DEMO,
         vars: { name: cap(SG.state.name || 'друг') },
-        theme: SG.theme(),
         onFinish: showEnd
       });
       player.start();
@@ -640,7 +635,6 @@
       player = SG.player.create(screen, {
         story: DEMO,
         vars: { name: cap(SG.state.name || 'друг') },
-        theme: SG.theme(),
         onFinish: function () { }
       });
       player.start();
@@ -1014,7 +1008,6 @@
       player = SG.player.create(stageRoot, {
         story: QUEST,
         vars: vars,
-        theme: SG.theme(),
         onFinish: showFinale
       });
       player.start();
