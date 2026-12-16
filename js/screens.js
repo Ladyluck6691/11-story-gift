@@ -151,6 +151,62 @@
     });
   }
 
+  /* Замок для взрослых (правка 16.12.2026).
+
+     Стоит на кнопке «Заказать такую же сказку» в финале. Задача — чтобы малыш,
+     который тыкает по экрану, не выкинул себя из только что пройденной сказки.
+
+     Это скорость, а не пароль: двузначный пример останавливает дошкольника,
+     но не школьника. Три неверных ответа — шторка молча закрывается, сказка
+     остаётся на месте. Кнопки «Отмена», уводящей с экрана, нет намеренно.
+
+     Важно: у получателя подарка CSS прячет [data-exit] (правило
+     body.is-gift [data-exit]{display:none}). Поэтому кнопка заказа живёт
+     под своим атрибутом data-gift-order и под то правило не попадает. */
+  function adultLock(onPass) {
+    const root = document.getElementById('sheet-root');
+    const a = 7, b = 5;
+    let tries = 0;
+
+    root.innerHTML =
+      '<div class="sheet-backdrop" data-close></div>' +
+      '<div class="sheet" role="dialog" aria-label="Проверка для взрослых">' +
+        '<h2>Проверка для взрослых</h2>' +
+        '<p class="muted">Решите пример, чтобы продолжить.</p>' +
+        '<p style="text-align:center;font-size:30px;font-weight:700;letter-spacing:.5px;margin:10px 0 16px">' + a + ' + ' + b + ' = ?</p>' +
+        '<input type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Ответ" ' +
+          'style="width:100%;height:52px;text-align:center;font-size:24px;border-radius:14px;' +
+          'border:1px solid var(--border);background:var(--surface);color:var(--text);margin-bottom:12px">' +
+        '<button class="btn gold" type="button" data-lock-check>Продолжить</button>' +
+        '<div class="spacer"></div>' +
+        '<button class="linkbtn" type="button" data-close>Закрыть</button>' +
+      '</div>';
+
+    const close = function () { root.innerHTML = ''; };
+    const input = root.querySelector('input');
+
+    function check() {
+      if (String(input.value).trim() === String(a + b)) {
+        close();
+        SG.platform.haptic('light');
+        onPass();
+        return;
+      }
+      tries++;
+      if (tries >= 3) { close(); return; }
+      input.value = '';
+      input.focus();
+      SG.toast('Неверно. Осталось попыток: ' + (3 - tries));
+    }
+
+    root.querySelectorAll('[data-close]').forEach(function (el) {
+      el.addEventListener('click', close);
+    });
+    root.querySelector('[data-lock-check]').addEventListener('click', check);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    setTimeout(function () { input.focus(); }, 80);
+  }
+
   /* ================= S1. Витрина ================= */
   SG.screens.home = function () {
     const el = SG.h(
@@ -183,8 +239,12 @@
       '</section>'
     );
 
-    el.querySelector('.hero p').textContent =
-      'Сказка, где ' + (cap(SG.state.name) || 'ребёнок') + ' сам выбирает путь — и получает свой финал.';
+    /* Пришёл с финала — подпись говорит про заказ такой же. Остальным
+       (случайный заход, реклама) остаётся обычный текст: иначе вопрос
+       «Понравилась сказка?» был бы про то, чего человек не видел. */
+    el.querySelector('.hero p').textContent = SG.__fromFinale
+      ? 'Понравилась сказка? Такую же можно заказать — с другим именем и своим финалом.'
+      : 'Сказка, где ' + (cap(SG.state.name) || 'ребёнок') + ' сам выбирает путь — и получает свой финал.';
 
     el.querySelector('[data-create]').addEventListener('click', function () { SG.app.go('name'); });
     el.querySelector('[data-how]').addEventListener('click', openHowSheet);
@@ -966,6 +1026,12 @@
         return '<i class="' + (SG.state.opened.indexOf(k) !== -1 ? 'on' : '') + '"></i>';
       }).join('');
 
+      /* Получателю подарка (заказа нет) показываем кнопку заказа под своим
+         атрибутом: [data-exit] в этом режиме скрыт правилом
+         body.is-gift [data-exit]{display:none}. Покупателю она не нужна —
+         у него уже есть готовая ссылка, её отдаёт экран «Подарок готов». */
+      const isRecipient = !SG.state.token && !SG.previewRun;
+
       finaleRoot.innerHTML =
         '<div class="finale">' +
           '<div class="finale__art" style="background-image:url(\'assets/scenes/' + bgImg + '.webp\')!important"></div>' +
@@ -979,6 +1045,10 @@
           '<button class="btn secondary" type="button" data-collection>Все финалы</button>' +
           '<div class="spacer"></div>' +
           '<button class="btn secondary" type="button" data-exit>Выйти из сказки</button>' +
+          (isRecipient
+            ? '<button class="btn gold" type="button" data-gift-order style="margin-top:14px">' +
+                'Заказать такую же сказку в подарок \uD83C\uDF81</button>'
+            : '') +
         '</div>';
 
       finaleRoot.querySelector('[data-again]').addEventListener('click', start);
@@ -988,11 +1058,33 @@
       var sgBack = document.createElement('button');
       sgBack.type = 'button';
       sgBack.innerHTML = backIcon();
-      sgBack.setAttribute('aria-label', 'Назад');
+      /* Стрелка в углу больше не ведёт к оплате (правка 16.12.2026).
+
+         Раньше она вызывала exitGift(), а тот у получателя подарка открывал
+         витрину — то есть случайный тап малыша выбрасывал его с финала прямо
+         на страницу заказа, откуда возврата к сказке нет.
+
+         Теперь она делает то же, что «Пройти другой путь»: возвращает в начало
+         сказки. Испортить этим нельзя — собранные финалы остаются в SG.state.opened,
+         имя и отправитель тоже сохраняются. */
+      sgBack.setAttribute('aria-label', 'Начать сказку сначала');
       sgBack.className = 'sg-back';
-      sgBack.addEventListener('click', function () { exitGift(); });
+      sgBack.addEventListener('click', function () {
+        SG.platform.haptic('light');
+        start();
+      });
       finaleRoot.insertBefore(sgBack, finaleRoot.firstChild);
       finaleRoot.querySelector('[data-exit]').addEventListener('click', exitGift);
+
+      var ordBtn = finaleRoot.querySelector('[data-gift-order]');
+      if (ordBtn) {
+        ordBtn.addEventListener('click', function () {
+          adultLock(function () {
+            SG.__fromFinale = true;
+            SG.app.restart('home');
+          });
+        });
+      }
     }
 
     start();
