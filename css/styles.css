@@ -1838,3 +1838,6 @@ body.is-demo .screen.is-ended #demo-stage .stage__art.has-photo {
   cursor: pointer;
 }
 .link-box--tap:active { background: var(--surface); }
+
+/* gift art bigger */
+.gift-open__art{width:min(78vw,360px);height:min(78vw,360px);border-radius:28px;margin-bottom:20px}
