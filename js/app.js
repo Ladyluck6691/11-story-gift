@@ -35,7 +35,7 @@
   };
 
   /* ---------------- Пожелание в ссылке ----------------
-     Свои слова мамы, выбранный тон и интересы ребёнка едут в адресе одним параметром g:
+     Свои слова мамы и выбранный тон едут в адресе одним параметром g:
      JSON → UTF-8 → base64url без «=». Иначе у получателя всегда был «тёплый» шаблон,
      даже если мама выбрала другой тон или написала своими словами.
      Всё в try/catch: битая строка не должна ломать загрузку сказки — просто останется шаблон. */
@@ -591,7 +591,7 @@
       if (q.name) SG.state.name = q.name;
       if (q.from) SG.state.sender = q.from;
       if (q.gender) SG.state.gender = q.gender;
-      /* Пожелание, тон и интересы из ссылки — параметр g (см. SG.packWish выше).
+      /* Пожелание и тон из ссылки — параметр g (см. SG.packWish выше).
          Тон принимаем только из списка известных, иначе остаётся значение по умолчанию. */
       if (q.g) {
         var wish = SG.unpackWish(q.g);
@@ -603,12 +603,6 @@
           var tones = (window.GREETING && GREETING.tones) || [];
           for (var ti = 0; ti < tones.length; ti++) {
             if (tones[ti].id === wish.n) { SG.state.greetingTone = wish.n; break; }
-          }
-          if (Array.isArray(wish.i)) {
-            var known = (window.TRAITS || []).map(function (x) { return x.id; });
-            SG.state.traits = wish.i.filter(function (x) {
-              return typeof x === 'string' && known.indexOf(x) !== -1;
-            });
           }
         }
       }
