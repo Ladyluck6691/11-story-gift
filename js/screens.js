@@ -797,7 +797,9 @@
        Параметры те же, что читает boot() в app.js: gift, name, from,
        gender. Пол важен — от него зависят окончания в сказке
        («шагнул» / «шагнула»). Токен уходит параметром id: сейчас он не
-       используется, но пригодится, когда появится учёт заказов. */
+       используется, но пригодится, когда появится учёт заказов.
+       Пожелание мамы (свои слова), тон и интересы упакованы в параметр g
+       (SG.packWish в app.js) — с 16.12.2026 они доезжают до получателя. */
     function giftLink() {
       var base = location.protocol + '//' + location.host +
         location.pathname.replace(/index\.html?$/i, '');
@@ -806,6 +808,18 @@
       if (SG.state.sender) q.push('from=' + encodeURIComponent(SG.state.sender));
       if (SG.state.gender) q.push('gender=' + encodeURIComponent(SG.state.gender));
       if (SG.state.token) q.push('id=' + encodeURIComponent(SG.state.token));
+      /* Пожелание, тон и интересы — одним параметром g (см. SG.packWish в app.js).
+         Без него у получателя всегда был «тёплый» шаблон, даже если мама выбрала другой тон
+         или написала своими словами. Тёплый тон без своих слов — это и есть значение
+         по умолчанию, поэтому такой случай в ссылку не пишем. */
+      var gd = (window.GREETING && GREETING.defaultTone) || 'warm';
+      var wish = { n: SG.state.greetingTone || gd };
+      if ((SG.state.greeting || '').trim()) wish.t = SG.state.greeting;
+      if ((SG.state.traits || []).length) wish.i = SG.state.traits;
+      if (wish.t || wish.i || wish.n !== gd) {
+        var packed = SG.packWish ? SG.packWish(wish) : '';
+        if (packed) q.push('g=' + packed);
+      }
       return base + '?' + q.join('&');
     }
 
