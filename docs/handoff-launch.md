@@ -1,6 +1,6 @@
 # Передача в новый чат — запуск и всё остальное
 
-Скопировать блок ниже первым сообщением в новый чат, затем приложить `docs/memo.md`.
+Скопировать блок ниже первым сообщением в новый чат, затем приложить `PROJECT-MEMO.md`.
 
 ```
 Проект StoryGift — Telegram Mini App: персональная новогодняя сказка в подарок ребёнку. Один тариф 990 ₽.
@@ -13,7 +13,7 @@
 - локально: C:\Users\user\Documents\MyProjects\11-story-gift
 - GitHub: https://github.com/Ladyluck6691/11-story-gift, ветка main, всё запушено
 
-Что сделано: прототип целиком, документация в docs/ (architecture, decisions, roadmap, launch, memo), .gitignore защищает .env и node_modules.
+Что сделано: прототип целиком, документация в docs/ (architecture, decisions, roadmap, launch), памятка — `PROJECT-MEMO.md`, .gitignore защищает .env и node_modules.
 
 Чего не хватает для запуска — 4 блокера:
 1. Реальная оплата. Сейчас SG.platform.pay() в js/platform.js — заглушка: через 1,2 сек возвращает paid, деньги никуда не идут. Нужен провайдер (Telegram Stars / ЮKassa) и бэкенд, иначе подтверждение платежа подделывается из браузера.
