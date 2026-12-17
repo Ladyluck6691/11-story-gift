@@ -782,31 +782,88 @@
     };
   };
 
-  /* ================= S10. Оплата (заглушка) ================= */
+  /* ================= S10. Оплата: уходим на страницу ЮKassa ================= */
   SG.screens.pay = function () {
     const tariff = PRICING[SG.state.tariff];
     const el = SG.h(
       '<section class="center pay-screen">' +
         '<div class="spinner"></div>' +
-        '<h2>Готовим оплату…</h2>' +
+        '<h2>Переходим к оплате…</h2>' +
         '<p class="muted">' + tariff.title + ' · ' + tariff.price + ' ₽</p>' +
-        '<p class="muted small">Демо-режим: деньги не списываются.</p>' +
+        '<p class="muted small">Откроется страница оплаты ЮKassa.</p>' +
       '</section>'
     );
 
-    SG.platform.pay({ amount: tariff.price, title: tariff.title }).then(function (res) {
-      if (res.status === 'paid') {
-        SG.state.token = SG.state.token || SG.newToken();
-        /* replace, а не go: экран оплаты не остаётся в истории, иначе
-           назад с «Подарок готов» снова запускал оплату. */
-        SG.app.replace('success');
-      } else {
-        SG.toast('Оплата не прошла. Попробуйте ещё раз');
+    SG.platform.pay({
+      tariff: SG.state.tariff,
+      name: SG.state.name,
+      gender: SG.state.gender,
+      from: SG.state.sender,
+      greeting: SG.state.greeting || '',
+      tone: SG.state.greetingTone || 'warm'
+    }).then(function (res) {
+      if (res && res.status === 'failed') {
+        SG.toast('Не удалось перейти к оплате. Попробуйте ещё раз');
         SG.app.back();
       }
+      /* status === 'redirect' — страница уже уходит на ЮKassa */
     });
 
     return { el: el };
+  };
+
+  /* ================= S11. Возврат из ЮKassa: ждём подтверждения =================
+     Ссылка на сказку выдаётся только после того, как сервер увидит платёж
+     оплаченным (status.php сам переспрашивает ЮKassa). */
+  SG.screens.paycheck = function (params) {
+    const order = (params && params.order) || SG.__paidOrder || '';
+    const el = SG.h(
+      '<section class="center pay-screen">' +
+        '<div class="spinner"></div>' +
+        '<h2>Проверяем оплату…</h2>' +
+        '<p class="muted small">Обычно это занимает несколько секунд</p>' +
+      '</section>'
+    );
+
+    let stopped = false;
+    let tries = 0;
+
+    function poll() {
+      if (stopped) return;
+      fetch(SG.platform.apiBase + '/status.php?order=' + encodeURIComponent(order))
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (stopped) return;
+          if (res && res.status === 'paid' && res.token) {
+            stopped = true;
+            SG.state.token = res.token;
+            SG.app.replace('success');
+            return;
+          }
+          if (res && res.status === 'canceled') {
+            stopped = true;
+            SG.toast('Оплата не прошла. Попробуйте ещё раз');
+            SG.app.replace('summary');
+            return;
+          }
+          tries++;
+          if (tries > 40) {
+            stopped = true;
+            SG.toast('Оплата ещё не подтверждена. Загляните позже');
+            return;
+          }
+          setTimeout(poll, 2000);
+        })
+        .catch(function () {
+          if (stopped) return;
+          tries++;
+          if (tries > 40) { stopped = true; return; }
+          setTimeout(poll, 3000);
+        });
+    }
+
+    poll();
+    return { el: el, destroy: function () { stopped = true; } };
   };
 
   /* ================= S12. Готово: ссылка ================= */
@@ -826,25 +883,15 @@
        используется, но пригодится, когда появится учёт заказов.
        Пожелание мамы (свои слова) и тон упакованы в параметр g
        (SG.packWish в app.js) — с 16.12.2026 они доезжают до получателя. */
+    /* Ссылка на подарок (с 17.12.2026). В адресе только gift=1 и id —
+       токен оплаченного заказа. Имя, подпись, пол, пожелание и тон
+       лежат на сервере (таблица orders) и приходят по токену через api/gift.php.
+       Дописать в адрес другое имя руками больше нельзя: данные берутся из базы. */
     function giftLink() {
       var base = location.protocol + '//' + location.host +
         location.pathname.replace(/index\.html?$/i, '');
       var q = ['gift=1'];
-      if (SG.state.name) q.push('name=' + encodeURIComponent(SG.state.name));
-      if (SG.state.sender) q.push('from=' + encodeURIComponent(SG.state.sender));
-      if (SG.state.gender) q.push('gender=' + encodeURIComponent(SG.state.gender));
       if (SG.state.token) q.push('id=' + encodeURIComponent(SG.state.token));
-      /* Пожелание и тон — одним параметром g (см. SG.packWish в app.js).
-         Без него у получателя всегда был «тёплый» шаблон, даже если мама выбрала другой тон
-         или написала своими словами. Тёплый тон без своих слов — это и есть значение
-         по умолчанию, поэтому такой случай в ссылку не пишем. */
-      var gd = (window.GREETING && GREETING.defaultTone) || 'warm';
-      var wish = { n: SG.state.greetingTone || gd };
-      if ((SG.state.greeting || '').trim()) wish.t = SG.state.greeting;
-      if (wish.t || wish.n !== gd) {
-        var packed = SG.packWish ? SG.packWish(wish) : '';
-        if (packed) q.push('g=' + packed);
-      }
       return base + '?' + q.join('&');
     }
 

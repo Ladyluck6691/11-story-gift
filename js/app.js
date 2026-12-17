@@ -625,6 +625,14 @@
        «Кого поздравляем?». Убираем его: заказ теперь живёт только в sessionStorage. */
     try { localStorage.removeItem('storygift_order_v1'); } catch (e) {}
     var saved = SG.store.load();
+    /* Возврат со страницы оплаты ЮKassa: /?paid=<id заказа>.
+       Ссылку на сказку не показываем, пока сервер не подтвердит платёж — этим занимается экран paycheck. */
+    if (q.paid) {
+      SG.__paidOrder = String(q.paid);
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      SG.app.go('paycheck', { order: SG.__paidOrder });
+      return;
+    }
     if (q.gift) {
       /* Что задаёт сама ссылка: имя, подпись, пол, пожелание и тон. Вынесено в функцию,
          потому что после возврата из снимка ссылка применяется ещё раз — она свежее. */
@@ -651,16 +659,48 @@
           }
         }
       };
-      applyGiftParams();
-      /* Получатель уже был в сказке (открыл, прошёл, смотрел финалы) — возвращаем его
-         туда же. Если имя в ссылке другое (другой подарок на этом телефоне) — не
-         подмешиваем чужой прогресс, показываем обложку. */
-      if (saved && saved.screen && saved.state &&
-          (saved.state.name || '') === (SG.state.name || '')) {
-        restoreSaved(saved, applyGiftParams);
-        return;
+      /* Данные сказки из сервера по токену id (с 17.12.2026): имя, подпись, пол,
+         пожелание и тон лежат в заказе и приходят через api/gift.php. */
+      var giftData = null;
+      var applyGiftData = function () {
+        if (!giftData) return;
+        if (giftData.name) SG.state.name = cleanName(giftData.name);
+        if (giftData.from) SG.state.sender = cleanName(giftData.from);
+        if (giftData.gender === 'm' || giftData.gender === 'f') SG.state.gender = giftData.gender;
+        if (typeof giftData.greeting === 'string' && giftData.greeting.trim()) {
+          SG.state.greeting = giftData.greeting;
+          SG.state.greetingCustom = true;
+        } else {
+          SG.state.greeting = '';
+          SG.state.greetingCustom = false;
+        }
+        var tones = (window.GREETING && GREETING.tones) || [];
+        for (var ti = 0; ti < tones.length; ti++) {
+          if (tones[ti].id === giftData.tone) { SG.state.greetingTone = giftData.tone; break; }
+        }
+      };
+      var applyAllGift = function () { applyGiftParams(); applyGiftData(); };
+      var finishGift = function () {
+        applyAllGift();
+        /* Получатель уже был в сказке (открыл, прошёл, смотрел финалы) — возвращаем его
+           туда же. Если имя в ссылке другое (другой подарок на этом телефоне) — не
+           подмешиваем чужой прогресс, показываем обложку. */
+        if (saved && saved.screen && saved.state &&
+            (saved.state.name || '') === (SG.state.name || '')) {
+          restoreSaved(saved, applyAllGift);
+          return;
+        }
+        SG.app.go('gift');
+      };
+      if (q.id) {
+        fetch(SG.platform.apiBase + '/gift.php?token=' + encodeURIComponent(q.id))
+          .then(function (r) { return r.json(); })
+          .then(function (res) { if (res && res.gift) giftData = res.gift; })
+          .catch(function () {})
+          .then(finishGift);
+      } else {
+        finishGift();
       }
-      SG.app.go('gift');
       return;
     }
     /* Свой заказ: перезагрузка возвращает туда же, где человек был (сводка, «Подарок

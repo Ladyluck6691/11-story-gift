@@ -92,13 +92,27 @@ const Platform = (() => {
     if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type);
   }
 
-  // Оплата. Сейчас заглушка: в прототипе всегда «успех» через 1,2 с.
-  // Позже тут будет ЮKassa/СБП через бэкенд; для Stars — tg.openInvoice.
-  function pay({ amount, title }) {
-    return new Promise((resolve) => {
-      console.info('[pay stub]', amount, title);
-      setTimeout(() => resolve({ status: 'paid', amount }), 1200);
-    });
+  // Адрес серверной части (Beget). Ключи ЮKassa живут только там.
+  const API = 'https://storygift.ru/api';
+
+  // Оплата: создаём заказ и платёж на сервере, уходим на страницу ЮKassa.
+  // Возврат — на /?paid=<id заказа>, там экран «paycheck» проверяет статус.
+  function pay(data) {
+    return fetch(API + '/create.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {})
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok && res.url) {
+          try { sessionStorage.setItem('storygift_pay_order', res.order || ''); } catch (e) {}
+          window.location.href = res.url;
+          return { status: 'redirect', order: res.order };
+        }
+        return { status: 'failed', error: (res && res.error) || 'create' };
+      })
+      .catch(function () { return { status: 'failed', error: 'network' }; });
   }
 
   // Открыть ссылку: в Telegram — внутри приложения, в браузере — новой вкладкой
@@ -117,7 +131,7 @@ const Platform = (() => {
     }
   }
 
-  return { init, isTelegram, getUser, setMainButton, hideMainButton, setBackButton, haptic, pay, openLink, copy };
+  return { init, isTelegram, getUser, setMainButton, hideMainButton, setBackButton, haptic, pay, openLink, copy, apiBase: API };
 })();
 
 // Публикуем в window: platform.js объявлен как const в области скрипта,
