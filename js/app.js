@@ -407,114 +407,6 @@
       document.addEventListener("pointerdown", auUnlock);
       document.addEventListener("keydown", auUnlock);
 
-      /* ---- Имя в прологе (п. 5) ----
-         Запись Деда Мороза кончается словами «Эта сказка будет про тебя!» — без имени.
-         Имя говорит синтезатор речи браузера (speechSynthesis): сначала пауза после
-         записи, потом имя, потом короткий хвост — и только тогда сцена листается дальше.
-         Отмечено «редкое имя» или имя не кириллицей — ничего не произносим, сцена идёт как раньше.
-         Нет синтезатора или русского голоса — молчим, сцена идёт как раньше. */
-      var NAME_PAUSE = 0.9;   /* пауза после записи, с — чтобы имя не приклеивалось к фразе */
-      var NAME_TAIL  = 0.7;   /* пауза после имени, с */
-      var NAME_EST   = 1.2;   /* сколько примерно звучит имя, с — запас для полосы прогресса */
-      var NAME_AUDIO = 9.9;   /* длительность реплики L0145-1.mp3, с — если браузер не отдал duration */
-      var TTS = { hold: false, timer: 0, guard: 0, voices: [] };
-
-      function ttsLoadVoices() {
-        try { TTS.voices = window.speechSynthesis.getVoices() || []; } catch (e) { TTS.voices = []; }
-      }
-      try {
-        if (window.speechSynthesis) {
-          ttsLoadVoices();
-          /* голоса приходят асинхронно: к прологу (10.9 с) они уже будут */
-          window.speechSynthesis.onvoiceschanged = ttsLoadVoices;
-        }
-      } catch (e) {}
-
-      /* Русский голос: сначала ru-RU, потом любой с языком ru. Нет такого — null. */
-      function ttsVoice() {
-        if (!TTS.voices.length) ttsLoadVoices();
-        var ru = null;
-        for (var i = 0; i < TTS.voices.length; i++) {
-          var l = String(TTS.voices[i].lang || '').toLowerCase().replace('_', '-');
-          if (l === 'ru-ru') return TTS.voices[i];
-          if (!ru && l.indexOf('ru') === 0) ru = TTS.voices[i];
-        }
-        return ru;
-      }
-
-      /* Что сказать после записи: только имя. Редкое имя (галочка) или имя
-         не кириллицей — пусто: ничего не говорим и сцену не задерживаем.
-         Общее приветствие (FALLBACK_GREETING) не берём: с голосом Деда Мороза оно режет. */
-      function ttsText() {
-        var name = String((vars && vars.name) || '').trim();
-        var cyr = /^[А-Яа-яЁё]+$/.test(name.replace(/-/g, ''));
-        var rare = !!(SG.state && SG.state.rare);
-        if (!name || !cyr || rare) return '';
-        return name + '!';
-      }
-
-      function ttsCancel() {
-        if (TTS.timer) { clearTimeout(TTS.timer); TTS.timer = 0; }
-        if (TTS.guard) { clearTimeout(TTS.guard); TTS.guard = 0; }
-        TTS.hold = false;
-        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
-      }
-
-      /* Синтезатор закончил (или не смог) — отпускаем сцену и даём короткий хвост. */
-      function ttsDone() {
-        if (!TTS.hold) return;
-        TTS.hold = false;
-        if (TTS.guard) { clearTimeout(TTS.guard); TTS.guard = 0; }
-        if (scene) scene.duration = Math.max(scene.duration || 0, elapsed + NAME_TAIL);
-      }
-
-      function ttsSpeak(text) {
-        if (!text) { ttsDone(); return; }
-        try {
-          var u = new window.SpeechSynthesisUtterance(text);
-          var v = ttsVoice();
-          if (v) u.voice = v;
-          u.lang = (v && v.lang) || 'ru-RU';
-          u.rate = 0.95;   /* чуть медленнее — чтобы не скомкать имя */
-          u.pitch = 0.9;   /* чуть ниже — ближе к голосу Деда Мороза */
-          u.onend = ttsDone;
-          u.onerror = ttsDone;
-          window.speechSynthesis.speak(u);
-          /* страховка: если onend не придёт (бывает в WebView) — отпускаем сцену сами */
-          TTS.guard = setTimeout(ttsDone, 6000);
-        } catch (e) { ttsDone(); }
-      }
-
-      /* Имя звучит после записи текущей реплики: ждём её конец, пауза, потом имя. */
-      function nameSay() {
-        ttsCancel();
-        if (!(window.speechSynthesis && window.SpeechSynthesisUtterance)) return;
-        var text = ttsText();
-        if (!text || !ttsVoice()) return;   /* озвучки нет — сцена идёт как раньше */
-        TTS.hold = true;
-        var a = AU.el;
-        var d = 0;
-        try { d = (a && isFinite(a.duration) && a.duration > 0) ? a.duration : 0; } catch (e) {}
-        if (!d) d = NAME_AUDIO;
-        /* продлеваем сцену, чтобы полоса прогресса не замирала на 100% */
-        scene.duration = Math.max(scene.duration || 0, elapsed + d + NAME_PAUSE + NAME_EST + NAME_TAIL);
-        var fired = false;
-        function fire() {
-          if (fired) return;
-          /* ещё играет запись или стоит пауза — ждём */
-          if (paused || (a && !a.ended && !a.paused)) { TTS.timer = setTimeout(fire, 300); return; }
-          fired = true;
-          if (TTS.timer) { clearTimeout(TTS.timer); TTS.timer = 0; }
-          TTS.timer = setTimeout(function () {
-            TTS.timer = 0;
-            if (TTS.hold) ttsSpeak(text);
-          }, NAME_PAUSE * 1000);
-        }
-        if (a && a.addEventListener) a.addEventListener('ended', fire);
-        /* страховка: запись не доиграла (автозапуск запрещён и т. п.) — всё равно говорим */
-        TTS.timer = setTimeout(fire, (d + 0.3) * 1000);
-      }
-
       function updateSubs() {
         muSync(nodeId);
         if (!scene || !scene.subs) { auStop(); return; }
@@ -533,8 +425,6 @@
             auPlay(auPick(list[idx]));
             if (list[idx + 1]) auPreload(auPick(list[idx + 1]));
           }
-          /* Реплика с {name}: после неё звучит имя (п. 5). */
-          if (idx >= 0 && scene.subs && scene.subs[idx] && /\{name\}/.test(scene.subs[idx].text)) nameSay();
         }
       }
 
@@ -588,7 +478,6 @@
 
       /* ---- Переход между узлами ---- */
       function enter(id) {
-        ttsCancel();
         if (!id) return finish(null);
         if (id === 'FINALE') {
           const fid = resolveFinale();
@@ -659,7 +548,7 @@
         const dur = scene.duration || 8;
         barEl.style.width = Math.min(100, (elapsed / dur) * 100) + '%';
         updateSubs();
-        if (elapsed >= dur && !TTS.hold) advance();
+        if (elapsed >= dur) advance();
       }
 
       pauseBtn.addEventListener('click', function () {
@@ -690,7 +579,6 @@
            с ёлкой, и музыка там играет дальше (правка 17.12.2026). */
         destroy: function (opts) {
           if (raf) cancelAnimationFrame(raf);
-          ttsCancel();
           auStop();
           if (!(opts && opts.keepMusic) && window.muStop) window.muStop();
         },
