@@ -28,9 +28,10 @@
 for f in js/*.js; do node --check "$f"; done
 node test_demo.js
 node test_ux.js
+node test_story.js
 ```
 
-Тесты сами собирают страницу из `index.html` (подставляют `js/*` инлайном, как браузер),
+`test_demo.js` и `test_ux.js` сами собирают страницу из `index.html` (подставляют `js/*` инлайном, как браузер),
 поэтому `build_standalone.py` для них не нужен.
 
 Если правился сценарий — убедиться, что все `next` и все `to` ведут на
