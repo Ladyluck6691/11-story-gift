@@ -18,7 +18,7 @@
 
 ГДЕ ЧТО
 - Локально: C:\Users\user\Documents\MyProjects\11-story-gift
-- GitHub: https://github.com/Ladyluck6691/11-story-gift — рабочая ветка fix/prelaunch (17.12.2026: 370b49f — TTS имени в прологе; до него 6334f34 — план, п. 7 закрыт; 98de758 — тест сценария)
+- GitHub: https://github.com/Ladyluck6691/11-story-gift — рабочая ветка fix/prelaunch (17.12.2026: 98de758 — тест сценария; следом — правки плана, п. 7 закрыт)
 - Памятка: PROJECT-MEMO.md (раздел 2 — как работаем, раздел 8 — чек-лист ветки). План: docs/roadmap.md. Карта кода: AGENTS.md, CLAUDE.md.
 - Проверка перед сдачей: for f in js/*.js; do node --check "$f"; done; node test_story.js; node test_demo.js; node test_ux.js — всё зелёное.
 - Превью ветки (телефон и компьютер): https://raw.githack.com/Ladyluck6691/11-story-gift/fix/prelaunch/index.html — отдаёт ветку побайтно, обновляется после каждого пуша. Кнопку «Оплатить» на превью не нажимать — она уходит в боевой storygift.ru/api/create.php.
@@ -30,7 +30,7 @@
 
 ЧТО ОСТАЛОСЬ
 - Ждём от ЮKassa shopId и секретный ключ → вписать в private/config.php на Beget → тестовая оплата по цепочке. После одобрения — выложить ветку на Beget.
-- Пока ждём — мелкие доработки на ветке fix/prelaunch: п. 5 роадмапа — остались короткие видео-вставки для финалов (TTS имени в прологе готов, 370b49f; FALLBACK_GREETING не используется намеренно, accName в js/data.js объявлен, но не используется) и п. 8 (аналитика воронки, первый пункт P2).
+- Пока ждём — мелкие доработки на ветке fix/prelaunch: п. 5 роадмапа (TTS для неозвученных имён и короткие видео-вставки для финалов; FALLBACK_GREETING и accName в js/data.js объявлены, но не используются) и п. 8 (аналитика воронки, первый пункт P2).
 - P2 после запуска: п. 9 — сбор финалов между сессиями.
 
 Начни с: git status -sb, затем git log --oneline -1 — и прочитай PROJECT-MEMO.md, раздел 2.
