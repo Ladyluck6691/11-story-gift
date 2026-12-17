@@ -44,7 +44,7 @@ const nav = async (id, params) => { window.SG.app.restart(id, params); await sle
   // ---- Превью-подпись и падеж ----
   await nav('greeting');
   const label = cur().querySelector('.greet-card__label');
-  ok(label && label.textContent.trim() === 'Так это увидит Маша',
+  ok(label && label.textContent.trim() === 'Как это увидит Маша',
      'подпись превью в именительном: ' + (label && label.textContent.trim()));
   const wish = cur().querySelector('.greet-card__wish');
   ok(wish && /который выберет Маша/.test(wish.textContent),

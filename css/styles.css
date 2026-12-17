@@ -940,6 +940,11 @@ body.is-gift .finale-grid ~ [data-again]{display:none!important}
 .hud .hud__btn:active { background: rgba(30, 30, 36, .66); }
 .hud .hud__btn:active { transform: scale(.94); }
 
+/* Стрелки перелистывания «назад» / «вперёд»: пара в правом верхнем углу кадра,
+   пауза остаётся на своём месте слева. Кружки той же формы, что у паузы. */
+.hud__nav { display: flex; align-items: center; gap: 8px; }
+.hud .hud__btn svg { display: block; width: 18px; height: 18px; }
+
 .stage { overflow: hidden; }
 .stage__art.has-photo { transform-origin: 50% 55%; }
 
@@ -1085,6 +1090,9 @@ body.is-demo .screen > .topbar .icon-btn {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
+/* Шапка со стрелкой нужна только на постере (is-idle): пока идёт демо и на карточке
+   «демо закончилось», «назад» живёт в плеере — парой со стрелкой «вперёд». */
+body.is-demo .screen:not(.is-idle) > .topbar { display: none; }
 
 /* ---- «Пропустить демо»: только на постере, справа сверху ---- */
 body.is-demo .screen > .demo-skip { display: none; }

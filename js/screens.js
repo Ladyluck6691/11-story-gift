@@ -246,8 +246,8 @@
         '<button class="card demo-card" type="button" data-demo>' +
           '<span class="demo-card__art">🎬</span>' +
           '<span class="demo-card__body">' +
-            '<b>Демо за 30 секунд</b>' +
-            '<span class="muted small">Две развилки — и сразу сюжет. Без имени, без оплаты</span>' +
+            '<b>Демо 30 секунд</b>' +
+            '<span class="muted small">Фрагменты с выбором и финал у ёлки с Дедом Морозом. Без имени, без оплаты</span>' +
           '</span>' +
           '<span class="demo-card__arrow">→</span>' +
         '</button>' +
@@ -447,7 +447,7 @@
         '</div>' +
         '<div class="greet-card greet-card--preview" id="preview-card">' +
           '<div class="greet-card__inner">' +
-            '<span class="greet-card__label">Так это увидит ' + esc(cap(name)) + '</span>' +
+            '<span class="greet-card__label">Как это увидит ' + esc(cap(name)) + '</span>' +
             '<h2 class="greet-card__title">С Новым годом, ' + esc(cap(name)) + '!</h2>' +
             '<p class="greet-card__body" id="pv-body"></p>' +
             '<p class="greet-card__wish">…а эту строчку сказка допишет сама — по тому пути, который выберет ' + esc(cap(name)) + '.</p>' +
@@ -548,19 +548,13 @@
     /* mode: 'intro' — короткий путь с главной; 'order' — демо внутри заказа,
        после шага поздравления. От этого зависит, куда ведёт «продолжить». */
     const mode = (params && params.mode === 'order') ? 'order' : 'intro';
-    /* Тот же ярлык, что и на тарифах: имя ребёнка вместо слова «получатель». */
-    const demoChild = cap((SG.state.name || '').trim());
-    const demoPreview = demoChild && demoChild.length <= 12
-      ? 'Как это увидит ' + demoChild
-      : 'Как это увидит ребёнок';
-
     const el = SG.h(
       '<section>' +
         topbar(mode === 'order' ? 'Проверка сказки' : 'Демо сказки').outerHTML +
         '<div class="stage-root" id="demo-stage"></div>' +
         '<div class="card demo-hint" id="demo-hint">' +
           '<b>Это демо</b>' +
-          '<p class="muted small">Две развилки, как в настоящей сказке. Она длиннее — и заканчивается своим финалом.</p>' +
+          '<p class="muted small">Фрагменты с выбором. Полная версия длиннее — в ней три финала по выбору ребёнка.</p>' +
         '</div>' +
         '<div id="demo-end"></div>' +
         '<div class="demo-skip">' +
@@ -586,20 +580,24 @@
       if (skipBtn) skipBtn.hidden = true;
       /* Демо доиграло: кадр сжимается, снизу карточка с кнопками. */
       el.classList.add('is-ended');
+      /* Демо доиграло — музыка плавно затихает и полностью останавливается,
+         а не крутится по кругу (и на главной, и в превью). */
+      if (window.muFadeStop) window.muFadeStop(1800);
 
       const name = (SG.state.name || '').trim();
 
-      /* Карточка одна и та же на обоих экранах. Отличается только последняя
-         фраза — она про тариф и нужна лишь в заказе — и кнопка внизу. */
-      const endText = 'Это фрагмент сказки. Здесь было два выбора. ' +
-        'В настоящей сказке столько же развилок, но она идёт дольше и заканчивается своим финалом — ' +
-        'тем, который выберет ребёнок.';
-      const endTail = ' Дальше — тариф и оплата, ссылка придёт сразу после неё.';
+      /* Текст один на оба входа, различается только последняя фраза: из демо с главной
+         дальше — имя и пожелание, из демо внутри заказа — сразу тариф. */
+      const endText = 'В полной версии — цельная история с именем вашего ребёнка и тремя разными финалами — ' +
+        'тем, который выберет ваш ребёнок.';
+      const endTail = mode === 'order'
+        ? ' Дальше — выбор тарифа и оплата, ссылка придёт сразу после неё.'
+        : ' Дальше — имя ребёнка, пожелание и оплата.';
 
       end.innerHTML =
         '<div class="card note">' +
           '<b>Настоящая сказка длиннее</b>' +
-          '<p class="muted small">' + esc(endText + (mode === 'order' ? endTail : '')) + '</p>' +
+          '<p class="muted small">' + esc(endText + endTail) + '</p>' +
         '</div>' +
         '<button class="btn" type="button" data-continue>' +
           (mode === 'order' ? 'Продолжить — оформить' : 'Создать полную сказку') +
@@ -610,11 +608,30 @@
       end.querySelector('[data-continue]').addEventListener('click', continueOrder);
       end.querySelector('[data-again]').addEventListener('click', function () {
         end.innerHTML = '';
+        el.classList.remove('is-ended');
         startDemo();
       });
     }
 
+    /* «Назад» в плеере демо: с карточки «демо закончилось» — на последний кадр у ёлки,
+       внутри демо — на предыдущий фрагмент, с самого первого фрагмента — на предыдущий
+       экран сайта (главную), как и раньше. */
+    function demoPrev() {
+      SG.platform.haptic('light');
+      if (el.classList.contains('is-ended')) {
+        end.innerHTML = '';
+        el.classList.remove('is-ended');
+        if (window.muStart) window.muStart();
+        if (player && player.replayLast && player.replayLast()) return;
+      }
+      if (player && player.back && player.back()) return;
+      SG.app.back();
+    }
+
     function startDemo() {
+      /* Прежний плеер (после «Посмотреть ещё раз») больше не нужен: иначе он так и
+         остаётся жить рядом с новым и держит музыку. */
+      if (player) player.destroy();
       stage.innerHTML = '';
       /* Снимаем «постер»: иначе класс is-idle остаётся и «Пропустить демо»
          висит на всех кадрах поверх кнопок плеера. */
@@ -622,7 +639,8 @@
       player = SG.player.create(stage, {
         story: DEMO,
         vars: { name: cap(SG.state.name || 'друг') },
-        onFinish: showEnd
+        onFinish: showEnd,
+        onPrev: demoPrev
       });
       player.start();
     }
@@ -660,7 +678,9 @@
       player = SG.player.create(screen, {
         story: DEMO,
         vars: { name: cap(SG.state.name || 'друг') },
-        onFinish: function () { }
+        /* Ролик доиграл — музыка так же плавно затихает и останавливается. */
+        onFinish: function () { if (window.muFadeStop) window.muFadeStop(1800); },
+        onBack: function () { SG.app.back(); }
       });
       player.start();
     }
@@ -1089,8 +1109,16 @@
        только озвучка — текстом не показываем. Файлы — window.TREE_VOICE. */
     let treeVoice = null;
     let treeVoiceTimer = 0;
+    let treeFadeTimer = 0;
+    /* Музыка на открытке затихает и останавливается после голоса про подарок,
+       а не играет по кругу (правка 18.12.2026). */
+    function fadeMusicOut() {
+      if (treeFadeTimer) { clearTimeout(treeFadeTimer); treeFadeTimer = 0; }
+      if (window.muFadeStop) window.muFadeStop(1800);
+    }
     function stopTreeVoice() {
       if (treeVoiceTimer) { clearTimeout(treeVoiceTimer); treeVoiceTimer = 0; }
+      if (treeFadeTimer) { clearTimeout(treeFadeTimer); treeFadeTimer = 0; }
       if (treeVoice) { try { treeVoice.pause(); } catch (e) {} treeVoice = null; }
     }
 
@@ -1116,13 +1144,39 @@
       player = SG.player.create(stageRoot, {
         story: QUEST,
         vars: vars,
-        onFinish: showFinale
+        onFinish: showFinale,
+        /* «Назад» с самого первого кадра сказки — на предыдущий экран (открытие подарка). */
+        onBack: function () { SG.app.back(); }
       });
       player.start();
     }
 
+    /* «Назад» с открытки — строго на предыдущий фрагмент: финальный кадр у ёлки.
+       Музыка включается заново, голос про подарок обрываем. */
+    function backToFrame() {
+      stopTreeVoice();
+      finaleRoot.innerHTML = '';
+      stageRoot.hidden = false;
+      if (window.muStart) window.muStart();
+      if (player && player.replayLast) player.replayLast();
+    }
+
+    function backToGiftStart() {
+
+      stopTreeVoice();
+
+      if (window.muStop) window.muStop();
+
+      if (player && player.destroy) player.destroy();
+  player = null;
+  SG.app.go('gift');
+
+    }
+
     function showFinale(res) {
-      if (player) player.destroy({ keepMusic: true });
+      /* Не уничтожаем плеер, а замораживаем на финальном кадре: кнопке «назад» на открытке
+         нужно вернуться именно на этот кадр, а не начинать сказку сначала. Музыка остаётся. */
+      if (player) player.freeze();
       stageRoot.hidden = true;
 
       const fid = res.finale || 'F2';
@@ -1181,11 +1235,11 @@
          Теперь она делает то же, что «Пройти другой путь»: возвращает в начало
          сказки. Испортить этим нельзя — собранные финалы остаются в SG.state.opened,
          имя и отправитель тоже сохраняются. */
-      sgBack.setAttribute('aria-label', 'Начать сказку сначала');
+      sgBack.setAttribute('aria-label', 'Назад, к финальному кадру');
       sgBack.className = 'sg-back';
       sgBack.addEventListener('click', function () {
         SG.platform.haptic('light');
-        start();
+        backToGiftStart();
       });
       finaleRoot.insertBefore(sgBack, finaleRoot.firstChild);
       finaleRoot.querySelector('[data-exit]').addEventListener('click', exitGift);
@@ -1221,15 +1275,22 @@
       stopTreeVoice();
       var tvFile = (window.TREE_VOICE || {})[treePick] || '';
       if (tvFile) {
+        /* Страховка: даже если голос не заиграл или оборвался без события ended,
+           музыка всё равно затихнет и остановится. */
+        treeFadeTimer = setTimeout(fadeMusicOut, 16000);
         treeVoiceTimer = setTimeout(function () {
           treeVoiceTimer = 0;
           try {
             treeVoice = new Audio('assets/audio/' + tvFile + '?v=9');
             treeVoice.preload = 'auto';
+            treeVoice.addEventListener('ended', fadeMusicOut);
             var tvPlay = treeVoice.play();
-            if (tvPlay && tvPlay.catch) tvPlay.catch(function () {});
-          } catch (e) {}
+            if (tvPlay && tvPlay.catch) tvPlay.catch(function () { fadeMusicOut(); });
+          } catch (e) { fadeMusicOut(); }
         }, 600);
+      } else {
+        /* Голоса для этой ветки нет — просто даём открытке показаться и гасим музыку. */
+        treeFadeTimer = setTimeout(fadeMusicOut, 800);
       }
     }
 

@@ -263,6 +263,15 @@
     get current() { return current; }
   };
 
+  /* Стрелки перелистывания «назад» / «вперёд»: одна толщина, зеркальные. */
+  function navArrowIcon(dir) {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (dir < 0 ? '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>'
+               : '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>') +
+      '</svg>';
+  }
+
   /* ---------------- Плеер ---------------- */
   SG.player = {
     create: function (root, opts) {
@@ -278,6 +287,8 @@
       let finished = false;
       let choice = null;
       let currentFinale = null;
+      /* История пройденных узлов (сцены и экраны выбора) — для стрелки «назад». */
+      const hist = [];
 
       const story = opts.story;
       const vars = opts.vars || {};
@@ -296,6 +307,10 @@
             '<div class="stage__vignette"></div>' +
             '<div class="hud">' +
               '<button class="hud__btn" type="button" data-act="pause">❚❚</button>' +
+              '<div class="hud__nav">' +
+                '<button class="hud__btn" type="button" data-act="prev" aria-label="Предыдущая сцена">' + navArrowIcon(-1) + '</button>' +
+                '<button class="hud__btn" type="button" data-act="next" aria-label="Следующая сцена">' + navArrowIcon(1) + '</button>' +
+              '</div>' +
             '</div>' +
             '<div class="progress"><i></i></div>' +
             '<p class="subtitle"></p>' +
@@ -320,6 +335,8 @@
       const timerEl = $('.choices__timer');
       const timerText = timerEl.querySelector('span');
       const pauseBtn = $('[data-act="pause"]');
+      const prevBtn = $('[data-act="prev"]');
+      const nextBtn = $('[data-act="next"]');
 
       /* ---- Отрисовка сцены ---- */
       function artFor(s) {
@@ -460,10 +477,7 @@
         const opt = choice.node.options.filter(function (o) { return o.id === optId; })[0] ||
                     choice.node.options[0];
         st.path.push({ choice: choice.node.id, option: opt.id, timeout: !!byTimeout });
-        choice = null;
-        choicesEl.classList.remove('is-open');
-        player.classList.remove('is-choosing');
-        subEl.classList.remove('is-hidden');
+        closeChoice();
         if (!byTimeout) SG.platform.haptic('medium');
         enter(opt.to);
       }
@@ -477,7 +491,9 @@
       }
 
       /* ---- Переход между узлами ---- */
-      function enter(id) {
+      /* replace — заменить верхушку истории, а не дописывать новую запись
+         (так «назад» с открытки возвращает на тот же финальный кадр, не плодя дубли). */
+      function enter(id, replace) {
         if (!id) return finish(null);
         if (id === 'FINALE') {
           const fid = resolveFinale();
@@ -490,6 +506,7 @@
             kind: 'finale'
           });
           nodeId = fid;
+          if (replace) hist[hist.length - 1] = fid; else hist.push(fid);
           auWarm(fid);
           return;
         }
@@ -501,12 +518,81 @@
           barEl.style.width = '100%';
           openChoice(story.choices[id]);
           nodeId = id;
+          if (replace) hist[hist.length - 1] = id; else hist.push(id);
           return;
         }
         if (!story.scenes[id]) return finish(null);
         setScene(story.scenes[id]);
         nodeId = id;
+        if (replace) hist[hist.length - 1] = id; else hist.push(id);
         auWarm(id);
+      }
+
+      /* Закрыть экран выбора (выбор сбрасывается — его можно сделать заново). */
+      function closeChoice() {
+        choice = null;
+        choicesEl.classList.remove('is-open');
+        player.classList.remove('is-choosing');
+        subEl.classList.remove('is-hidden');
+      }
+
+      /* «Назад» — на предыдущий фрагмент текущей сказки/демо.
+         Если предыдущий фрагмент — экран выбора, возвращаемся на него и выбор забываем.
+         false — позади ничего нет (самый первый фрагмент): экран сам решает, куда вернуть. */
+      function back() {
+        if (hist.length < 2) return false;
+        hist.pop();
+        const prev = hist[hist.length - 1];
+        finished = false;
+        if (story.choices && story.choices[prev]) {
+          for (let i = st.path.length - 1; i >= 0; i--) {
+            if (st.path[i].choice === prev) { st.path.splice(i, 1); break; }
+          }
+          scene = null;
+          elapsed = 0;
+          barEl.style.width = '100%';
+          nodeId = prev;
+          openChoice(story.choices[prev]);
+          return true;
+        }
+        if (story.scenes && story.scenes[prev]) {
+          closeChoice();
+          setScene(story.scenes[prev]);
+          nodeId = prev;
+          auWarm(prev);
+          return true;
+        }
+        return false;
+      }
+
+      /* Повторить последний фрагмент. Нужно стрелке «назад» с экрана, который показывается
+         после последнего кадра (открытка в сказке, «демо закончилось» в демо):
+         возвращает на этот же кадр, а не начинает сказку сначала. */
+      function replayLast() {
+        const cur = hist[hist.length - 1];
+        if (!cur) return false;
+        finished = false;
+        if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+        if (story.finales && story.finales[cur]) { enter('FINALE', true); return true; }
+        if (story.choices && story.choices[cur]) {
+          for (let i = st.path.length - 1; i >= 0; i--) {
+            if (st.path[i].choice === cur) { st.path.splice(i, 1); break; }
+          }
+          scene = null;
+          elapsed = 0;
+          barEl.style.width = '100%';
+          nodeId = cur;
+          openChoice(story.choices[cur]);
+          return true;
+        }
+        if (story.scenes && story.scenes[cur]) {
+          closeChoice();
+          setScene(story.scenes[cur]);
+          nodeId = cur;
+          auWarm(cur);
+          return true;
+        }
+        return false;
       }
 
       function finish(finaleId) {
@@ -561,14 +647,13 @@
         pauseBtn.textContent = paused ? '▶' : '❚❚';
         player.classList.toggle('is-paused', paused);
       });
-      var sgNext = document.createElement('button');
-      sgNext.type = 'button';
-      sgNext.className = pauseBtn.className;
-      sgNext.textContent = '\u203A';
-      sgNext.setAttribute('aria-label', 'Следующая сцена');
-      sgNext.classList.add('sg-next');
-      sgNext.addEventListener('click', function (e) { e.stopPropagation(); advance(); });
-      pauseBtn.parentNode.insertBefore(sgNext, pauseBtn.nextSibling);
+      prevBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (opts.onPrev) { opts.onPrev(); return; }
+        if (back()) return;
+        if (opts.onBack) opts.onBack();
+      });
+      nextBtn.addEventListener('click', function (e) { e.stopPropagation(); advance(); });
 
       return {
         advance: advance,
@@ -579,8 +664,18 @@
            с ёлкой, и музыка там играет дальше (правка 17.12.2026). */
         destroy: function (opts) {
           if (raf) cancelAnimationFrame(raf);
+          raf = 0;
           auStop();
           if (!(opts && opts.keepMusic) && window.muStop) window.muStop();
+        },
+        back: back,
+        replayLast: replayLast,
+        /* Заморозить плеер на последнем кадре, не выключая музыку: поверх показывается
+           экран-открытка, а стрелка «назад» с неё возвращает на этот же кадр. */
+        freeze: function () {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          auStop();
         },
         isPaused: function () { return paused; }
       };
