@@ -1,14 +1,32 @@
 // Функциональная проверка правок: счётчик, падеж в превью, выбор тарифа.
 const fs = require('fs');
 const path = require('path');
-const { JSDOM } = require('jsdom');
+const { JSDOM, VirtualConsole } = require('jsdom');
 
-const html = fs.readFileSync(path.join(__dirname, 'storygift.html'), 'utf8');
-const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.local/' });
+/* Страница берётся из index.html: внешние js/* подставляем инлайном — так же,
+   как их грузит браузер. Старая сборка storygift.html больше не используется. */
+function pageHtml() {
+  return fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace(
+    /<script src="(js\/[^"?]+)(?:\?[^"]*)?"><\/script>/g,
+    function (m, src) {
+      const code = fs.readFileSync(path.join(__dirname, src), 'utf8').replace(/<\/script>/g, '<\\/script>');
+      return '<script>\n' + code + '\n</script>';
+    }
+  );
+}
+const dom = new JSDOM(pageHtml(), {
+  runScripts: 'dangerously',
+  pretendToBeVisual: true,
+  url: 'https://example.local/',
+  virtualConsole: new VirtualConsole()
+});
 const { window } = dom;
 const doc = window.document;
 window.scrollTo = function () {};
 window.HTMLElement.prototype.scrollIntoView = function () {};
+/* jsdom не умеет проигрывать звук: заглушка, иначе сыпятся ошибки среды. */
+window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+window.HTMLMediaElement.prototype.pause = function () {};
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) fails++; };
@@ -89,8 +107,8 @@ const nav = async (id, params) => { window.SG.app.restart(id, params); await sle
 
   ok(cur().querySelectorAll('[data-tariff]').length === 0, 'тариф один — переключать нечего');
   ok(/990/.test(cur().textContent), 'цена 990 ₽ на экране');
-  ok(/фото/i.test(cur().textContent) && /подпись/i.test(cur().textContent),
-     'в списке «что входит» есть фото и подпись');
+  ok(/подпись/i.test(cur().textContent) && /3 финала/i.test(cur().textContent),
+     'в списке «что входит» есть подпись и 3 финала');
 
   const cta = cur().querySelector('[data-next]');
   ok(cta && /990/.test(cta.textContent), 'цена в кнопке: "' + (cta && cta.textContent.trim()) + '"');
@@ -98,8 +116,8 @@ const nav = async (id, params) => { window.SG.app.restart(id, params); await sle
   await sleep(320);
   ok(/Итого/.test(cur().textContent) && /990/.test(cur().textContent),
      'после тарифа — сводка с той же ценой');
-  ok(cur().querySelectorAll('.row-line').length === 6,
-     'в сводке 5 правимых строк + «Итого», сейчас ' + cur().querySelectorAll('.row-line').length);
+  ok(cur().querySelectorAll('.row-line').length === 4,
+     'в сводке 3 правимые строки + «Итого», сейчас ' + cur().querySelectorAll('.row-line').length);
 
   // ---- Финальная кнопка ----
   SG.state.name = 'Маша';

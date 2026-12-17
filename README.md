@@ -33,14 +33,13 @@ _archive/               старые zip-снапшоты (не нужны дл�
 Проверка и сборка:
 
 ```powershell
-python build_standalone.py      # python3 на Linux/macOS
 node test_demo.js
 node test_ux.js
 ```
 
-**Оба теста читают собранный `storygift.html`, а не исходники.** Правило всегда
-одно: правка → `build_standalone.py` → тесты. Иначе тесты проверяют старый код
-и молча зелёные.
+**Оба теста сами собирают страницу из `index.html`** (подставляют `js/*` инлайном,
+как браузер). Пересобирать `storygift.html` для тестов не нужно — он устарел и
+тестами не читается.
 
 Первый запуск тестов требует `jsdom`: `npm install jsdom --no-save -q`.
 
