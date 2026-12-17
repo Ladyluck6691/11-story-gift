@@ -1845,3 +1845,47 @@ body.is-demo .screen.is-ended #demo-stage .stage__art.has-photo {
 /* P17: длинные имена без пробелов переносим, а не обрезаем краем экрана
    (body{overflow-x:hidden} прячет хвост молча). Добавить в конец css/styles.css. */
 h1, h2, p, .preview-line b { overflow-wrap: anywhere; }
+
+/* ==================================================================
+   Подвал главной с реквизитами и офертой (правка 17.12.2026).
+   Нужен для модерации ЮKassa: контакты и реквизиты продавца, порядок
+   получения заказа, публичная оферта.
+   ================================================================== */
+.site-footer {
+  margin: 28px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  text-align: left;
+}
+.site-footer p { margin: 0 0 8px; line-height: 1.45; }
+.site-footer__title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--gold);
+}
+.site-footer a { color: var(--gold); text-decoration: underline; }
+.site-footer__offer {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 6px 0;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+/* Шторка с офертой: текста много, поэтому скролл внутри шторки */
+.sheet--offer {
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.offer-text {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.offer-text p { margin: 0 0 10px; }
+.offer-text b { color: var(--text); }
+.offer-lead { color: var(--text); font-size: 14px; }
