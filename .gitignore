@@ -1,4 +1,7 @@
-﻿# local junk / backups
+# зависимости тестов (jsdom) — ставятся npm install jsdom --no-save, в репозитории не нужны
+node_modules/
+
+# local junk / backups
 _trash_*/
 __pycache__/
 *.zip
