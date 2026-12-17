@@ -119,6 +119,14 @@ const nav = async (id, params) => { window.SG.app.restart(id, params); await sle
   ok(cur().querySelectorAll('.row-line').length === 4,
      'в сводке 3 правимые строки + «Итого», сейчас ' + cur().querySelectorAll('.row-line').length);
 
+  // ---- Согласие законного представителя (17.12.2026) ----
+  const pdBox = cur().querySelector('#pd-consent');
+  const payBtn = cur().querySelector('[data-pay]');
+  ok(pdBox && payBtn && payBtn.disabled === true, 'кнопка «Оплатить» неактивна без галочки согласия');
+  pdBox.checked = true;
+  pdBox.dispatchEvent(new window.Event('change', { bubbles: true }));
+  ok(payBtn.disabled === false, 'галочка согласия включает кнопку «Оплатить»');
+
   // ---- Финальная кнопка ----
   SG.state.name = 'Маша';
   SG.state.tariff = 'single';

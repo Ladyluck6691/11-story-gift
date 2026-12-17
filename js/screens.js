@@ -254,6 +254,7 @@
 
         '<footer class="site-footer">' +
           '<a class="site-footer__offer" href="offer.html">Публичная оферта и реквизиты</a>' +
+          '<a class="site-footer__offer" href="politika.html">Политика обработки персональных данных</a>' +
         '</footer>' +
       '</section>'
     );
@@ -760,7 +761,14 @@
         '<p class="pay-consent muted small">Оплачивая заказ, вы соглашаетесь с ' +
           '<a href="offer.html" target="_blank" rel="noopener">условиями публичной оферты</a> и ' +
           '<a href="offer.html" target="_blank" rel="noopener">реквизитами исполнителя</a>.</p>' +
-                '<button class="btn btn--dock" type="button" data-pay>Оплатить ' + tariff.price + ' ₽</button>' +
+        /* Галочка согласия законного представителя (17.12.2026). Без неё кнопка «Оплатить» неактивна:
+           проект вносит имя и пол ребёнка — данные несовершеннолетнего. */
+        '<label class="pd-consent">' +
+          '<input type="checkbox" id="pd-consent">' +
+          '<span>Я родитель или иной законный представитель ребёнка и даю согласие на обработку персональных данных ребёнка на условиях ' +
+          '<a href="politika.html" target="_blank" rel="noopener">Политики обработки персональных данных</a>.</span>' +
+        '</label>' +
+                '<button class="btn btn--dock" type="button" data-pay disabled>Оплатить ' + tariff.price + ' ₽</button>' +
       '</section>'
     );
 
@@ -773,7 +781,10 @@
       });
     });
 
-    el.querySelector('[data-pay]').addEventListener('click', function () { SG.app.go('pay'); });
+    const payBtn = el.querySelector('[data-pay]');
+    const pdBox = el.querySelector('#pd-consent');
+    payBtn.addEventListener('click', function () { SG.app.go('pay'); });
+    pdBox.addEventListener('change', function () { payBtn.disabled = !pdBox.checked; });
 
     return {
       el: el,
