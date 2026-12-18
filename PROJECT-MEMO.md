@@ -359,3 +359,9 @@ SSH на Beget не поднялся (нода не резолвится / со�
 
 **Проверено локально:** `index.html?gift=1&name=Оля` → сказка → финал → стрелка → коробка. На `storygift.ru` не выкладывалось: ждём ключи ЮKassa.
 
+## 9. Уборка 18.12.2026 — бэкап и _archive
+
+- Бэкап перед уборкой: рабочий стол, `11-story-gift-BACKUP-18dec` (523 файла, 163,9 МБ, без `.git` и `node_modules`).
+- В `_archive/` перенесены 57 неиспользуемых файлов (113,3 МБ): `pick01…pick24.jpg`, `assets/scenes/src/`, большие `.jpg`, дубли картинок и аудио, `css/sg-fx17.css`, `assets/lqip.json`, старые логи и `edits.json`, `scenes-preview.html`, дубли памяток. `_archive/` — в `.gitignore`, список — `_archive/_manifest.txt`.
+- Коммит `b9d3a04` в `fix/prelaunch`. `assets/scenes` — 25 файлов, 7,4 МБ. Тесты зелёные.
+- Если перегенерировать картинки: вернуть `assets/scenes/src` из `_archive` (на неё смотрит `tools/prepare.py`).

@@ -6,6 +6,21 @@
 
 Версии ниже — этапы разработки, а не релизы: приложение ещё не выходило в свет.
 
+## v0.12 — бэкап и уборка: лишние исходники в _archive
+
+**Продукт**
+- Для пользователя ничего не изменилось: сценарий, озвучка, оплата и вёрстка не менялись — правка только в файлах проекта.
+
+**Что сделано**
+- Бэкап проекта на рабочий стол: `11-story-gift-BACKUP-18dec` (523 файла, 163,9 МБ, без `.git` и `node_modules`), сверено число файлов и ключевые файлы.
+- В `_archive/` перенесены 57 неиспользуемых файлов (113,3 МБ): `assets/scenes/pick01…pick24.jpg`, `assets/scenes/src/` (7 исходников), `tree_star.jpg`, `tree_bell.jpg`, `tree_ginger.jpg`, `b3b.jpg`, `b3c.jpg`, `finale1.jpg`, `cover_orig.jpg`, `cover_clean.jpg`, `finale1.webp`, `finale_orig.webp`, `b1b.webp.old`, `assets/audio/L0299-1.mp3`, `L0302-1.mp3`, `L0305-1.mp3` (дубли `-m`-версий), `css/sg-fx17.css`, `assets/lqip.json`, `diag.txt`, `frames.txt`, `out.txt`, `report.txt`, `fix_report.txt`, `fix_report2.txt`, `edits.json`, `scenes-preview.html`, `docs/pamyatka-story-gift (1).md` и `(2).md`.
+- `_archive/` добавлена в `.gitignore`; список перенесённого — `_archive/_manifest.txt`.
+- `assets/scenes` теперь 25 файлов, 7,4 МБ (было 121 МБ). Тесты после уборки зелёные: `test_story.js`, `test_demo.js`, `test_ux.js`.
+- `tools/prepare.py` ждёт `assets/scenes/src` — если понадобится перегенерировать картинки, исходники лежат в `_archive/assets/scenes/src`.
+
+**В документах**
+- `CHANGELOG.md`, `PROJECT-MEMO.md` (раздел 9 «Уборка 18.12.2026»).
+
 ## v0.11 — TTS имени откатан, п. 5 отложен
 
 **Продукт**
