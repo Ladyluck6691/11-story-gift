@@ -391,3 +391,14 @@ SSH на Beget не поднялся (нода не резолвится / со�
 **Тесты после слияния (18.12.2026).** `node test_story.js`, `node test_ux.js`, `node test_demo.js` — все зелёные (20 + 23 + 18 проверок).
 
 **Следующий шаг.** Ключи ЮKassa ещё не пришли. Как придут — вписать `shopId` и секретный ключ в `private/config.php` на Beget, прогнать тестовую оплату по цепочке «Оплатить → ЮKassa → возврат → `status.php` отдаёт `paid` → экран со ссылкой», затем вручную выложить `fix/prelaunch` на `storygift.ru` (`offer.html`, `politika.html`, галочка согласия и правки сказки на сайт ещё не выкладывались).
+
+## 11. Чат 18.12.2026 (вечер) — архив для Beget собран, выкладка ждёт ЮKassa
+
+**На Beget ничего не выкладывалось** — только подготовка локально (правило раздела 8 в силе).
+
+- Staging: `Downloads\storygift-upload` — 83 файла, 13,2 МБ. Собран по списку `git ls-files` (коммит `6267656`): `index.html`, `offer.html`, `politika.html`, `css/` (3), `js/` (7), `assets/audio/` (43 mp3 + manifest.json), `assets/music/05-demo.mp3`, `assets/scenes/` (24 картинки + manifest.json).
+- Архив: `Downloads\storygift-upload.zip` — 83 записи, 12,9 МБ, .NET ZipFile (прямые слэши). Проверено: записей с `\` — 0, в корне `index.html`, `offer.html`, `politika.html`; все относительные ссылки `src/href` из трёх html есть в staging.
+- В архив НЕ входят (ссылок из боевых страниц, js и css нет): `editor.html`, `gallery.html`, `pick.html`, `preview.html`, `build_standalone.py`, `voice.bat`, `voice.ps1`.
+- Локальные бэкапы (не в git, в архив не попали): `js\app.js.bak`, `js\music-map.js.bak`, `js\screens.js.bak-finale`, `js\screens.js.broken`, `js\sg-crossfade.js.bak`, `assets\audio\_backup_voice_2026\` (23 mp3) — перенесены в `_archive\local-backups-18dec\` (.gitignore, git status чистый).
+- Файлы в staging/архив брать только по списку `git ls-files`, папки целиком не копировать: в рабочих папках лежат неотслеживаемые бэкапы.
+- Если после одобрения ЮKassa в ветке появятся новые коммиты — staging и zip пересобрать тем же способом (шаг 0 + список файлов выше).
